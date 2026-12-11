@@ -63,3 +63,11 @@ h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.35; }
 }
 @media (prefers-reduced-motion: reduce) { .subject-card { transition: none; } }
 [data-password-toggle][hidden] { display: none; }
+
+.admin-content { min-width: 0; }
+.student-search .form-control { flex: 1 1 12rem; width: auto; }
+.student-table th, .student-table td { padding: .8rem; }
+.student-table th[scope="row"] { min-width: 8rem; overflow-wrap: anywhere; }
+.student-actions { min-width: 15rem; }
+#delete-student-dialog { max-width: min(28rem, calc(100% - 2rem)); border: 1px solid var(--line); border-radius: 1rem; padding: 1.5rem; color: var(--ink); }
+#delete-student-dialog::backdrop { background: #14234494; }

@@ -11,9 +11,6 @@
                 @auth
                     <a class="nav-link" href="{{ route(auth()->user()->dashboardRoute()) }}">لوحة التحكم</a>
                     <x-logout />
-                @else
-                    <a class="nav-link" href="{{ route('login') }}">تسجيل الدخول</a>
-                    <a class="btn btn-primary" href="{{ route('register') }}">إنشاء حساب</a>
                 @endauth
             </div>
         </div>

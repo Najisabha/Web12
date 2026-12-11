@@ -3,19 +3,13 @@
 namespace App\Http\Requests;
 
 use Closure;
-use Illuminate\Validation\Rule;
+use Illuminate\Foundation\Http\FormRequest;
 
-class RegisterStudentRequest extends LoginRequest
+class StudentPasswordRequest extends FormRequest
 {
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'username' => [
-                'bail', 'required', 'string', 'regex:/\A[a-z0-9_]{3,40}\z/',
-                Rule::notIn([strtolower(trim((string) config('admin.username')))]),
-                Rule::unique('users'),
-            ],
             'password' => [
                 'bail', 'required', 'string', 'min:8', 'confirmed',
                 function (string $attribute, string $value, Closure $fail): void {
@@ -30,12 +24,10 @@ class RegisterStudentRequest extends LoginRequest
     public function messages(): array
     {
         return [
-            'name.*' => 'أدخل اسمك الكامل على ألا يتجاوز 255 حرفًا.',
-            'username.regex' => 'استخدم من 3 إلى 40 حرفًا لاتينيًا أو رقمًا أو شرطة سفلية.',
-            'username.unique' => 'اسم المستخدم غير متاح.',
-            'username.not_in' => 'اسم المستخدم غير متاح.',
+            'password.required' => 'أدخل كلمة المرور.',
+            'password.string' => 'أدخل كلمة مرور صالحة.',
             'password.min' => 'يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.',
             'password.confirmed' => 'كلمتا المرور غير متطابقتين.',
-        ] + parent::messages();
+        ];
     }
 }

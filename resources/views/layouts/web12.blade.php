@@ -24,7 +24,6 @@
     <footer class="site-footer">
         <div class="container d-flex justify-content-between flex-wrap gap-3">
             <span><b dir="ltr">Web12</b> · منصة الصف الثاني عشر</span>
-            @guest <a href="{{ route('admin.login') }}">دخول المشرف <i class="bi bi-shield-lock" aria-hidden="true"></i></a> @endguest
         </div>
     </footer>
 </body>

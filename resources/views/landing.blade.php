@@ -10,8 +10,7 @@
                 <p class="hero-description">منصة تعليمية عربية تجمع برمجة الويب وقواعد البيانات وإدارة المحتوى في مكان واحد.</p>
                 <div class="d-flex flex-wrap gap-2">
                     @guest
-                        <a class="btn btn-primary btn-lg" href="{{ route('register') }}">إنشاء حساب طالب <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
-                        <a class="btn btn-outline-primary btn-lg" href="{{ route('login') }}">دخول الطلاب</a>
+                        <a class="btn btn-primary btn-lg" href="{{ route('login') }}">تسجيل الدخول <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
                     @else
                         <a class="btn btn-primary btn-lg" href="{{ route(auth()->user()->dashboardRoute()) }}">لوحة التحكم</a>
                     @endguest

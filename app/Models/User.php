@@ -4,27 +4,33 @@ namespace App\Models;
 
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     public const ADMIN = 'admin';
 
     public const STUDENT = 'student';
 
-    protected $attributes = ['role' => self::STUDENT];
+    protected $attributes = ['role' => self::STUDENT, 'is_active' => true, 'session_version' => 0];
 
     protected $fillable = ['name', 'email', 'username', 'password'];
 
-    protected $hidden = ['password', 'remember_token', 'admin_slot'];
+    protected $hidden = ['password', 'remember_token', 'admin_slot', 'session_version'];
 
     protected function casts(): array
     {
-        return ['email_verified_at' => 'datetime', 'password' => 'hashed'];
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+            'is_active' => 'boolean',
+            'session_version' => 'integer',
+        ];
     }
 
     public function dashboardRoute(): string
