@@ -19,6 +19,8 @@ class StudentManagementController extends Controller
     {
         $search = $request->query('q');
         $search = is_string($search) ? mb_substr(trim($search), 0, 255) : '';
+        $status = $request->query('status');
+        $status = in_array($status, ['active', 'inactive'], true) ? $status : '';
         $pattern = '%'.strtr($search, ['!' => '!!', '%' => '!%', '_' => '!_']).'%';
 
         $students = User::query()->where('role', User::STUDENT)
@@ -26,9 +28,11 @@ class StudentManagementController extends Controller
                 $query->whereRaw("name LIKE ? ESCAPE '!'", [$pattern])
                     ->orWhereRaw("username LIKE ? ESCAPE '!'", [strtolower($pattern)]);
             }))
-            ->orderBy('name')->orderBy('id')->paginate(15)->appends(['q' => $search]);
+            ->when($status !== '', fn ($query) => $query->where('is_active', $status === 'active'))
+            ->orderBy('name')->orderBy('id')->paginate(15)
+            ->appends(array_filter(['q' => $search, 'status' => $status], fn ($value) => $value !== ''));
 
-        return view('admin.students.index', compact('students', 'search'));
+        return view('admin.students.index', compact('students', 'search', 'status'));
     }
 
     public function create(): View

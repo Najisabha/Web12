@@ -55,7 +55,9 @@ h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.35; }
 .admin-link { display: flex; align-items: center; gap: .6rem; padding: .65rem; color: var(--muted); border-radius: .6rem; text-decoration: none; }
 .admin-link.active { color: var(--blue); background: #eef1ff; font-weight: 800; }
 .admin-link small { margin-inline-start: auto; }
-.admin-stat { max-width: 22rem; }
+.account-name { font-weight: 700; overflow-wrap: anywhere; }
+.platform-features { background: #eef2fc; border-top: 1px solid var(--line); }
+.feature-label { padding: .35rem .7rem; background: #eef1ff; color: var(--blue); border-radius: .5rem; }
 .admin-stat strong { font-size: 2rem; }
 @media (min-width: 992px) {
     .admin-layout { grid-template-columns: 15rem minmax(0, 1fr); align-items: start; }
@@ -65,7 +67,7 @@ h1 { font-size: clamp(1.8rem, 4vw, 3rem); line-height: 1.35; }
 [data-password-toggle][hidden] { display: none; }
 
 .admin-content { min-width: 0; }
-.student-search .form-control { flex: 1 1 12rem; width: auto; }
+.student-search .form-select { min-height: 2.8rem; border-color: #b9c6dc; }
 .student-table th, .student-table td { padding: .8rem; }
 .student-table th[scope="row"] { min-width: 8rem; overflow-wrap: anywhere; }
 .student-actions { min-width: 15rem; }

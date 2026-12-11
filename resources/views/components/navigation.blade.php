@@ -10,6 +10,10 @@
                 <a class="nav-link" href="{{ route('home') }}#subjects">المواد</a>
                 @auth
                     <a class="nav-link" href="{{ route(auth()->user()->dashboardRoute()) }}">لوحة التحكم</a>
+                    @if (auth()->user()->role === \App\Models\User::STUDENT)
+                        <a @class(['nav-link', 'active' => request()->routeIs('student.lessons.*')]) href="{{ route('student.lessons.index') }}">مكتبة الدروس</a>
+                        <bdi class="account-name">{{ auth()->user()->name }}</bdi>
+                    @endif
                     <x-logout />
                 @endauth
             </div>

@@ -12,6 +12,7 @@
     <link href="{{ asset('web12/platform.css') }}" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" defer></script>
     <script src="{{ asset('web12/platform.js') }}" defer></script>
+    @stack('head')
 </head>
 <body>
     <a class="visually-hidden-focusable skip" href="#main">انتقل إلى المحتوى</a>
@@ -24,6 +25,10 @@
     <footer class="site-footer">
         <div class="container d-flex justify-content-between flex-wrap gap-3">
             <span><b dir="ltr">Web12</b> · منصة الصف الثاني عشر</span>
+            <nav class="d-flex gap-3" aria-label="روابط التذييل">
+                <a href="{{ route('home') }}">الرئيسية</a>
+                <a href="{{ route('home') }}#subjects">المواد الدراسية</a>
+            </nav>
         </div>
     </footer>
 </body>

@@ -9,8 +9,18 @@ class DashboardController extends Controller
 {
     public function admin(): View
     {
+        $counts = User::query()->where('role', User::STUDENT)
+            ->selectRaw('is_active, COUNT(*) AS total')
+            ->groupBy('is_active')
+            ->pluck('total', 'is_active');
+
+        $activeStudentCount = (int) ($counts[1] ?? 0);
+        $inactiveStudentCount = (int) ($counts[0] ?? 0);
+
         return view('dashboard.admin', [
-            'studentCount' => User::query()->where('role', User::STUDENT)->count(),
+            'studentCount' => $activeStudentCount + $inactiveStudentCount,
+            'activeStudentCount' => $activeStudentCount,
+            'inactiveStudentCount' => $inactiveStudentCount,
         ]);
     }
 }

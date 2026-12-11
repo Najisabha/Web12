@@ -30,4 +30,24 @@
     <h2 id="subjects-title">المواد الدراسية</h2>
     <x-subjects />
 </section>
+<section class="platform-features" aria-labelledby="features-title">
+    <div class="container section-space">
+        <h2 id="features-title">مزايا المنصة</h2>
+        <div class="row g-3">
+            @foreach ([
+                ['translate', 'واجهة عربية', 'تصفّح المنصة باللغة العربية مع عرض واضح لأسماء التقنيات.'],
+                ['phone', 'تصميم متجاوب', 'افتح المنصة من الهاتف أو الجهاز اللوحي أو الحاسوب.'],
+                ['person-circle', 'حساب للطالب', 'ادخل إلى لوحة الطالب باستخدام الحساب الذي توفّره إدارة المنصة.'],
+            ] as [$icon, $title, $description])
+                <div class="col-md-4">
+                    <div class="subject-card h-100">
+                        <span class="subject-icon indigo"><i class="bi bi-{{ $icon }}" aria-hidden="true"></i></span>
+                        <h3>{{ $title }}</h3>
+                        <p>{{ $description }}</p>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
 @endsection
