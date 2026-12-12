@@ -4,7 +4,6 @@ return [
     'php-first-page' => [
         'title' => 'أساسيات لغة PHP',
         'summary' => 'من تنزيل XAMPP وكتابة أول صفحة إلى النماذج والشروط والحلقات والدوال والمصفوفات، مع أسئلة الكتاب.',
-        'minutes' => 120,
         'pages' => [6, 43],
         'topics' => [],
         'tags' => ['XAMPP', 'Apache', 'htdocs', 'echo', 'print', 'include', 'require'],
@@ -43,7 +42,6 @@ return [
     'php-objects' => [
         'title' => 'توظيف البرمجة كائنية التوجه في PHP',
         'summary' => 'الصنف والكائن والباني والهدّام والوراثة والتغليف، ثم ترتيب ملفات المشروع ومراجعة الوحدة.',
-        'minutes' => 90,
         'pages' => [44, 67],
         'topics' => [],
         'tags' => ['OOP', 'class', 'new', '__construct', '__destruct', 'extends', 'private', 'protected', 'static', 'التغليف', 'الوراثة'],

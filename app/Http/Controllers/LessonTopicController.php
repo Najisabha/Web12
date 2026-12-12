@@ -13,12 +13,30 @@ class LessonTopicController extends Controller
 {
     public function __construct(private Curriculum $curriculum) {}
 
-    public function index()
+    public function index(Request $request)
     {
-        $lessons = $this->lessons();
-        $topics = LessonTopic::query()->orderBy('lesson_slug')->orderBy('position')->orderBy('id')->paginate(25);
+        $units = $this->curriculum->definitions();
+        $catalog = $this->curriculum->lessons($units);
+        $lessons = $catalog->pluck('title', 'slug');
+        $lessonUnits = $catalog->pluck('unit', 'slug');
+        $request->validate([
+            'q' => 'nullable|string|max:255',
+            'unit' => ['nullable', 'string', Rule::in($units->keys()->all())],
+            'lesson' => ['nullable', 'string', Rule::in($lessons->keys()->all())],
+        ]);
+        $unit = $request->input('unit');
+        $lesson = $request->input('lesson');
+        if ($unit && $lesson && $lessonUnits[$lesson] !== $unit) {
+            return to_route('admin.topics.index', $request->only('unit', 'q'));
+        }
+        $search = $request->string('q')->trim()->toString();
+        $topics = LessonTopic::query()
+            ->when($search !== '', fn ($query) => $query->where('title', 'like', "%$search%"))
+            ->when($unit, fn ($query) => $query->whereIn('lesson_slug', array_keys($units[$unit]['lessons'])))
+            ->when($lesson, fn ($query) => $query->where('lesson_slug', $lesson))
+            ->orderBy('lesson_slug')->orderBy('position')->orderBy('id')->paginate(25)->withQueryString();
 
-        return view('admin.topics.index', compact('topics', 'lessons'));
+        return view('admin.topics.index', compact('topics', 'units', 'lessons', 'lessonUnits', 'search'));
     }
 
     public function create()

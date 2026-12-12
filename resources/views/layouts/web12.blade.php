@@ -14,7 +14,7 @@
     <script src="{{ asset('web12/platform.js') }}" defer></script>
     @stack('head')
 </head>
-<body>
+<body id="top">
     <a class="visually-hidden-focusable skip" href="#main">انتقل إلى المحتوى</a>
     @section('navigation')
         <x-navigation />
@@ -22,14 +22,6 @@
     <main id="main" class="flex-grow-1" tabindex="-1">
         @yield('content')
     </main>
-    <footer class="site-footer">
-        <div class="container d-flex justify-content-between flex-wrap gap-3">
-            <span><b dir="ltr">Web12</b> · منصة الصف الثاني عشر</span>
-            <nav class="d-flex gap-3" aria-label="روابط التذييل">
-                <a href="{{ route('home') }}">الرئيسية</a>
-                <a href="{{ route('home') }}#subjects">المواد الدراسية</a>
-            </nav>
-        </div>
-    </footer>
+    <x-site-footer />
 </body>
 </html>

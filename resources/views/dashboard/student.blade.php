@@ -6,7 +6,13 @@
 @endpush
 
 @section('content')
+@php
+    $completedByUnit = collect($units)->map(fn (array $unit) => $completed->intersect(array_keys($unit['lessons']))->count());
+@endphp
 <div class="container section-space">
+    @if ($notice = DB::table('platform_settings')->value('notice'))
+        <div class="alert alert-primary text-break">{{ $notice }}</div>
+    @endif
     <section class="learning-hero mb-5">
         <div class="row align-items-center g-4">
             <div class="col-lg">
@@ -16,11 +22,25 @@
                 <a class="btn btn-light" href="{{ route('student.lessons.index') }}">افتح مكتبة الدروس <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
             </div>
             <div class="col-lg-4">
-                <div class="learning-hero-progress">
-                    <span id="overall-progress-label"><i class="bi bi-check2-circle" aria-hidden="true"></i> الدروس المكتملة</span>
-                    <span class="d-block mt-1"><strong>{{ $completed->count() }}</strong> من {{ $lessons->count() }}</span>
-                    <progress max="{{ $lessons->count() }}" value="{{ $completed->count() }}" aria-labelledby="overall-progress-label"></progress>
-                </div>
+                @if ($notice = DB::table('platform_settings')->value('notice'))
+        <div class="alert alert-primary text-break">{{ $notice }}</div>
+    @endif
+    <section class="learning-hero-progress" aria-labelledby="unit-progress-title">
+                    <h2 id="unit-progress-title" class="h6 mb-3"><i class="bi bi-check2-circle" aria-hidden="true"></i> الأقسام المكتملة</h2>
+                    <ul class="list-unstyled d-grid gap-2 mb-0">
+                        @foreach ($sectionProgress as $key => $progress)
+                            <li>
+                                <div class="d-flex flex-wrap justify-content-between column-gap-2 small">
+                                    <span id="{{ $key }}-progress-label">وحدة <bdi>{{ $units[$key]['label'] }}</bdi></span>
+                                    <span>{{ $progress['done'] }} من {{ $progress['total'] }}</span>
+                                </div>
+                                @if ($progress['total'] > 0)
+                                    <progress class="d-block" max="{{ $progress['total'] }}" value="{{ $progress['done'] }}" aria-labelledby="{{ $key }}-progress-label"></progress>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ul>
+                </section>
             </div>
         </div>
     </section>
@@ -40,7 +60,7 @@
         <div class="row g-3">
             @foreach ($units as $key => $unit)
                 @php
-                    $unitCompleted = $completed->intersect(array_keys($unit['lessons']))->count();
+                    $unitCompleted = $completedByUnit[$key];
                     $total = count($unit['lessons']);
                 @endphp
                 <div class="col-md-4">

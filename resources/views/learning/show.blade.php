@@ -7,6 +7,7 @@
 @endpush
 
 @section('content')
+@php($showSections = isset($current['sections']) && (empty($current['topics']) || $textbookExamples))
 <div class="container section-space">
     <nav class="lesson-breadcrumb" aria-label="المسار الحالي">
         <a href="{{ route('student.lessons.index') }}">مكتبة الدروس</a>
@@ -19,11 +20,12 @@
         <h1>{{ $current['title'] }}</h1>
         <p>{{ $current['summary'] }}</p>
         <div class="lesson-meta">
-            <span><i class="bi bi-clock" aria-hidden="true"></i> {{ $current['minutes'] }} دقيقة</span>
+            @isset($current['pages'])
             <a href="{{ route('student.textbook') }}#page={{ $current['pages'][0] + \App\Learning\Curriculum::TEXTBOOK_PAGE_OFFSET }}" target="_blank" rel="noopener">
                 <i class="bi bi-book" aria-hidden="true"></i> صفحات الكتاب <bdi>{{ implode('–', $current['pages']) }}</bdi>
                 <span class="visually-hidden">(يفتح في تبويب جديد)</span>
             </a>
+            @endisset
             @if ($completed->containsStrict($current['slug']))
                 <span><i class="bi bi-check-circle" aria-hidden="true"></i> مكتمل</span>
             @endif
@@ -35,14 +37,20 @@
             <nav class="subject-card" aria-label="محتوى الدرس">
                 <p class="fw-bold mb-2">في هذا الدرس</p>
                 <a href="#objectives">ماذا ستتعلم؟</a>
-                @forelse ($current['topics'] ?? [] as $anchor => $topic)
+                @if ($textbookTables)
+                    <a href="#textbook-tables">جدول العمل</a>
+                @endif
+                @foreach ($current['topics'] ?? [] as $anchor => $topic)
                     <a href="{{ route('student.lessons.topic', [$current['slug'], $anchor]) }}">{{ $topic['title'] }}</a>
-                @empty
+                @endforeach
+                @if ($showSections)
                     <a href="#explanation">الشرح</a>
-                @endforelse
+                @endif
+                @isset($current['example'])
                 <a href="#example">المثال التطبيقي</a>
                 <a href="#practice">دورك الآن</a>
                 <a href="#self-check">اختبر فهمك</a>
+                @endisset
             </nav>
         </aside>
         <div class="lesson-body">
@@ -55,32 +63,43 @@
                 </ul>
             </section>
 
+            @if ($textbookTables)
+                @include('learning.textbook-tables', ['sectionTitle' => 'جدول العمل في الكتاب'])
+            @endif
+
             @if (isset($current['topics']))
-                <section class="subject-card lesson-section" id="explanation">
+                <section class="subject-card lesson-section" id="{{ $showSections ? 'lesson-topics' : 'explanation' }}">
                     <h2>موضوعات الدرس</h2>
                     <ol class="mb-0">
-                        @foreach ($current['topics'] as $anchor => $topic)
+                        @forelse ($current['topics'] as $anchor => $topic)
                             <li><a href="{{ route('student.lessons.topic', [$current['slug'], $anchor]) }}">{{ $topic['title'] }}</a></li>
-                        @endforeach
+                        @empty
+                            <li>لم تُنشر موضوعات هذا الدرس بعد.</li>
+                        @endforelse
                     </ol>
                 </section>
-            @else
-            <section class="subject-card lesson-section" id="explanation">
-                <h2>الشرح</h2>
-                @foreach ($current['sections'] as $heading => $paragraph)
-                    <h3>{{ $heading }}</h3>
-                    <p>{{ $paragraph }}</p>
-                @endforeach
-                @if (isset($current['references']))
-                    <ul class="mt-3 mb-0">
-                        @foreach ($current['references'] as $title => $url)
-                            <li><a href="{{ $url }}">{{ $title }}</a></li>
-                        @endforeach
-                    </ul>
-                @endif
-            </section>
-
             @endif
+
+            @if ($showSections)
+                <section class="subject-card lesson-section" id="explanation">
+                    <h2>الشرح</h2>
+                    @foreach ($current['sections'] as $heading => $paragraph)
+                        <h3>{{ $heading }}</h3>
+                        <p>{{ $paragraph }}</p>
+                        @if (isset($textbookExamples[$heading]))
+                            @include('learning.textbook-examples', ['examples' => $textbookExamples[$heading]])
+                        @endif
+                    @endforeach
+                    @if (isset($current['references']))
+                        <ul class="mt-3 mb-0">
+                            @foreach ($current['references'] as $title => $url)
+                                <li><a href="{{ $url }}">{{ $title }}</a></li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </section>
+            @endif
+            @isset($current['example'])
             <section class="subject-card lesson-section" id="example">
                 <h2>المثال التطبيقي</h2>
                 <p>{{ $current['example']['intro'] }}</p>
@@ -142,6 +161,7 @@
                 </form>
             </section>
 
+            @endisset
             <div class="continue-panel" id="lesson-progress">
                 <form method="post" action="{{ route('student.lessons.progress', $current['slug']) }}">
                     @csrf

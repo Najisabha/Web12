@@ -2,11 +2,13 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\IsolatedDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    use IsolatedDatabase;
+
     /**
      * A basic test example.
      */

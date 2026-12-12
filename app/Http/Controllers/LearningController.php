@@ -21,7 +21,13 @@ class LearningController extends Controller
         $completed = $this->completedLessons($request, $lessons);
         $next = $lessons->first(fn (array $lesson) => ! $completed->containsStrict($lesson['slug']));
 
-        return view('dashboard.student', compact('units', 'lessons', 'completed', 'next'));
+        $sectionProgress = $units->map(function (array $unit) use ($completed): array {
+            $counts = collect($unit['lessons'])->map(fn (array $lesson) => count($lesson['topics'] ?? []));
+
+            return ['total' => $counts->sum(), 'done' => $counts->only($completed->all())->sum()];
+        });
+
+        return view('dashboard.student', compact('units', 'sectionProgress', 'completed', 'next'));
     }
 
     public function index(Request $request): View
@@ -50,6 +56,10 @@ class LearningController extends Controller
             return to_route('student.lessons.topic', ['php-first-page', $previousTopics[$lesson]]);
         }
 
+        if ($legacy = $this->curriculum->legacyLesson($lesson)) {
+            return to_route('student.lessons.topic', [$legacy[0], $legacy[1]]);
+        }
+
         $units = $this->curriculum->units();
         $lessons = $this->curriculum->lessons($units);
         $current = $lessons->get($lesson);
@@ -62,11 +72,18 @@ class LearningController extends Controller
         $previous = $ordered->get($position - 1);
         $next = $ordered->get($position + 1);
 
-        return view('learning.show', compact('current', 'unit', 'completed', 'previous', 'next'));
+        $textbookExamples = $this->curriculum->textbookExamples($lesson);
+        $textbookTables = $this->curriculum->textbookTables($lesson);
+
+        return view('learning.show', compact('current', 'unit', 'completed', 'previous', 'next', 'textbookExamples', 'textbookTables'));
     }
 
-    public function topic(string $lesson, string $topic): View
+    public function topic(string $lesson, string $topic): View|RedirectResponse
     {
+        if ($legacy = $this->curriculum->legacyLesson($lesson)) {
+            return to_route('student.lessons.topic', [$legacy[0], $topic]);
+        }
+
         $current = $this->findLesson($lesson);
         $topics = collect($current['topics'] ?? []);
         abort_unless($topics->has($topic), 404);
@@ -77,6 +94,15 @@ class LearningController extends Controller
         return view('learning.topic', [
             'lesson' => $current,
             'topic' => $topics[$topic],
+            'syntaxGuides' => $this->curriculum->syntaxGuides($lesson, $topic),
+            'textbookExamples' => $this->curriculum->textbookExamples($lesson)[$topic] ?? [],
+            'textbookActivities' => $this->curriculum->textbookActivities($lesson, $topic),
+            'textbookQuestions' => match ([$lesson, $topic]) {
+                ['interactive-school-project', 'site-unit-questions'] => require resource_path('learning/mysql-unit-questions.php'),
+                ['wordpress-install', 'wp-unit-questions'] => require resource_path('learning/wordpress-unit-questions.php'),
+                default => [],
+            },
+            'textbookTables' => $this->curriculum->textbookTables($lesson, $topic),
             'topicNumber' => $position + 1,
             'topicCount' => $topics->count(),
             'previous' => $ordered->get($position - 1),
@@ -106,7 +132,12 @@ class LearningController extends Controller
 
     public function download(string $lesson): StreamedResponse
     {
-        $example = $this->findLesson($lesson)['example'];
+        $legacy = $this->curriculum->legacyLesson($lesson);
+        $current = $this->findLesson($legacy[0] ?? $lesson);
+        abort_unless(isset($current['example']), 404);
+        $example = $legacy !== null
+            ? (require resource_path('learning/'.$legacy[2].'.php'))[$lesson]['example']
+            : $current['example'];
 
         return response()->streamDownload(
             fn () => print($example['code']."\n"),
@@ -121,6 +152,14 @@ class LearningController extends Controller
         abort_unless(is_file($path), 404);
 
         return response()->file($path, ['Content-Type' => 'application/pdf', 'Cache-Control' => 'private']);
+    }
+
+    public function textbookExample(string $image): BinaryFileResponse
+    {
+        $path = resource_path('learning/textbook-examples/'.$image.'.webp');
+        abort_unless(is_file($path), 404);
+
+        return response()->file($path, ['Content-Type' => 'image/webp', 'Cache-Control' => 'private']);
     }
 
     private function findLesson(string $slug): array

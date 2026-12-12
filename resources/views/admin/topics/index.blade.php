@@ -1,36 +1,29 @@
 @extends('layouts.admin')
 @section('title', 'إدارة الموضوعات')
 @section('admin-content')
-<div class="d-flex justify-content-between flex-wrap gap-3 mb-4">
-    <h1>إدارة الموضوعات</h1>
-    <a class="btn btn-primary align-self-start" href="{{ route('admin.topics.create') }}">إضافة موضوع</a>
-</div>
 @error('confirmed') <p class="alert alert-danger">{{ $message }}</p> @enderror
-<div class="subject-card table-responsive">
-    <table class="table align-middle">
-        <thead><tr><th>الموضوع</th><th>الدرس</th><th>الترتيب</th><th>الإجراءات</th></tr></thead>
-        <tbody>
-            @forelse ($topics as $topic)
-                <tr>
-                    <td>{{ $topic->title }}</td><td>{{ $lessons[$topic->lesson_slug] ?? $topic->lesson_slug }}</td><td>{{ $topic->position }}</td>
-                    <td>
-                        <a class="btn btn-sm btn-outline-primary" href="{{ route('admin.topics.edit', $topic) }}">تعديل</a>
-                        <details class="mt-2">
-                            <summary>حذف</summary>
-                            <form method="post" action="{{ route('admin.topics.destroy', $topic) }}">
-                                @csrf
-                                @method('DELETE')
-                                <p class="my-1">سيختفي الموضوع من مكتبة الطلاب.</p>
-                                <button class="btn btn-sm btn-danger" name="confirmed" value="yes">تأكيد الحذف</button>
-                            </form>
-                        </details>
-                    </td>
-                </tr>
-            @empty
-                <tr><td colspan="4">لا توجد موضوعات.</td></tr>
-            @endforelse
-        </tbody>
-    </table>
-</div>
-<div class="mt-3">{{ $topics->links('pagination::bootstrap-5') }}</div>
+<x-admin.directory title="إدارة الموضوعات" :rows="$topics" :columns="['الموضوع', 'الدرس', 'الترتيب', 'الإجراءات']"
+    :url="route('admin.topics.index')" :search="$search" placeholder="ابحث عن موضوع">
+    <x-slot:create>
+        <x-admin.tool class="primary" icon="plus-lg" label="إضافة موضوع" :href="route('admin.topics.create')" />
+    </x-slot:create>
+    <x-slot:filter>
+        <x-admin.unit-filter :units="$units" />
+        <x-admin.lesson-filter :lessons="$lessons" :lesson-units="$lessonUnits" />
+    </x-slot:filter>
+    @foreach ($topics as $topic)
+        <tr class="admin-row">
+            <th scope="row">{{ $topic->title }}</th>
+            <td class="admin-detail">{{ $lessons[$topic->lesson_slug] ?? $topic->lesson_slug }}</td>
+            <td><span class="admin-count"><span class="visually-hidden">الترتيب </span>{{ $topic->position }}</span></td>
+            <td>
+                <div class="admin-actions" role="group" aria-label="إجراءات {{ $topic->title }}">
+                    <x-admin.tool icon="pencil-square" label="تعديل الموضوع" :href="route('admin.topics.edit', $topic)" />
+                    <x-admin.tool class="remove" icon="trash3" label="حذف الموضوع" :data-delete-url="route('admin.topics.destroy', $topic)" :data-delete-name="$topic->title" aria-haspopup="dialog" />
+                </div>
+            </td>
+        </tr>
+    @endforeach
+</x-admin.directory>
+<x-admin.delete-dialog title="حذف الموضوع" message="هل تريد حذف الموضوع من مكتبة الطلاب" />
 @endsection

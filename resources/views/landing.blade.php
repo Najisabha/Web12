@@ -11,6 +11,7 @@
                 <div class="d-flex flex-wrap gap-2">
                     @guest
                         <a class="btn btn-primary btn-lg" href="{{ route('login') }}">تسجيل الدخول <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+                        <x-request-account class="btn-lg" />
                     @else
                         <a class="btn btn-primary btn-lg" href="{{ route(auth()->user()->dashboardRoute()) }}">لوحة التحكم</a>
                     @endguest
@@ -30,7 +31,7 @@
     <h2 id="subjects-title">المواد الدراسية</h2>
     <x-subjects />
 </section>
-<section class="platform-features" aria-labelledby="features-title">
+<section id="features" class="platform-features" aria-labelledby="features-title">
     <div class="container section-space">
         <h2 id="features-title">مزايا المنصة</h2>
         <div class="row g-3">

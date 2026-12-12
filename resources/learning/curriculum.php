@@ -15,7 +15,7 @@ return [
         'summary' => 'صمّم الجداول واكتب استعلامات SQL واربطها بموقع تفاعلي.',
         'icon' => 'database',
         'tone' => 'blue',
-        'lessons' => require __DIR__.'/mysql.php',
+        'lessons' => require __DIR__.'/mysql-unit.php',
     ],
     'wordpress' => [
         'label' => 'WordPress والاستضافة',
@@ -23,6 +23,6 @@ return [
         'summary' => 'تعرّف على الخوادم والنشر، ثم أنشئ موقعًا وأدر محتواه في WordPress.',
         'icon' => 'globe2',
         'tone' => 'teal',
-        'lessons' => require __DIR__.'/wordpress.php',
+        'lessons' => require __DIR__.'/wordpress-unit.php',
     ],
 ];

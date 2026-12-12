@@ -3,25 +3,14 @@
 namespace Tests\Feature;
 
 use App\Models\User;
-use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\IsolatedDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class AuthenticationTest extends TestCase
 {
-    use RefreshDatabase { refreshDatabase as private runDatabaseRefresh; }
-
-    public function refreshDatabase(): void
-    {
-        if (config('database.default') !== 'sqlite'
-            || config('database.connections.sqlite.database') !== ':memory:'
-            || config('database.connections.sqlite.url')) {
-            throw new \RuntimeException('Authentication tests require in-memory SQLite.');
-        }
-
-        $this->runDatabaseRefresh();
-    }
+    use IsolatedDatabase;
 
     public function test_public_pages_and_guest_redirects(): void
     {
@@ -239,12 +228,12 @@ class AuthenticationTest extends TestCase
             ->assertSee('/student/lessons/php-objects/topics/constructor', false)
             ->assertDontSee('المتغيرات والثوابت والعمليات');
         $this->get('/student/lessons?unit=mysql')->assertOk()
-            ->assertSee('ربط PHP بقاعدة البيانات')->assertDontSee('قائمة التنقل');
+            ->assertSee('إنشاء وإدارة قواعد البيانات')->assertDontSee('قائمة التنقل');
         $this->get('/student/lessons?unit=php&q=WordPress')->assertOk()->assertSee('لا توجد دروس مطابقة');
 
         $curriculum = app(\App\Learning\Curriculum::class);
         $lessons = $curriculum->lessons($curriculum->units());
-        $this->assertCount(12, $lessons);
+        $this->assertCount(8, $lessons);
         $this->assertCount(2, $curriculum->units()['php']['lessons']);
 
         foreach ($lessons as $slug => $lesson) {
@@ -277,6 +266,188 @@ class AuthenticationTest extends TestCase
         $this->get('/student/lessons/missing')->assertNotFound();
     }
 
+    public function test_numbered_textbook_examples_are_shown_under_their_subjects(): void
+    {
+        $image = '/student/textbook/examples/php-first-page-4-27';
+        $this->get($image)->assertRedirect('/login');
+
+        $this->actingAs(User::factory()->create());
+        $this->get('/student/lessons/php-first-page/topics/forms')->assertOk()
+            ->assertSee('aria-label="registration.html"><code data-example-code>&lt;!DOCTYPE html&gt;', false)
+            ->assertSee('aria-label="data.php"><code data-example-code>&lt;?php', false)
+            ->assertSeeInOrder(['aria-label="registration.html"', 'السطر 8 يكتب في الخاصيّة action', 'ثانيًا- إنشاء ملفّ جديد', 'aria-label="data.php"', 'ثالثًا- أفتح صفحة التسجيل'], false)
+            ->assertDontSee($image, false)
+            ->assertDontSee('/student/textbook/examples/php-first-page-4-28', false)
+            ->assertSee('/student/textbook#page=32', false);
+        $this->get('/student/lessons/php-first-page/topics/variables')->assertOk()
+            ->assertDontSee('registration.html');
+        $this->get('/student/lessons/php-first-page/topics/includes')->assertOk()
+            ->assertSeeInOrder([
+                'id="textbook-activities"', 'نشاط 5 من الكتاب', '1- أفتح الفيجوال ستوديو كود',
+                'aria-label="menu.php"', '2- أنشئ ملفًّا جديدًا باسم main.php', 'aria-label="main.php"',
+                '3- أستخدم الدالّة require', '4- أستخدم الدالّة include', 'aria-label="تجربة include مع ملف غائب"',
+                'I have a .', '5- أستخدم الدالّة require', 'نشاط 6 من الكتاب',
+            ], false)
+            ->assertSee('aria-label="menu.php"><code data-example-code>&lt;?php', false)
+            ->assertSee('aria-label="main.php"><code data-example-code>&lt;!DOCTYPE html&gt;', false)
+            ->assertDontSee('/student/textbook/examples/php-first-page-5-16', false)
+            ->assertDontSee('/student/textbook/examples/php-first-page-5-17', false)
+            ->assertDontSee('__DIR__')
+            ->assertSee('/student/textbook#page=21', false)
+            ->assertSee('/student/textbook#page=22', false)
+            ->assertDontSee('/student/textbook/examples/php-first-page-6-18', false);
+        $this->get('/student/lessons/php-objects/topics/destructor')->assertOk()
+            ->assertSee('echo "finish";')
+            ->assertSee('/student/textbook#page=57', false)
+            ->assertDontSee('/student/textbook/examples/php-objects-5-52', false);
+        $this->get('/student/lessons/mysql-lab-schema')->assertRedirect('/student/lessons/mysql-queries/topics/sql-create-table');
+        $this->get('/student/lessons/mysql-queries/topics/sql-constraints')->assertOk()
+            ->assertSee('CONSTRAINT PK_Person PRIMARY KEY (P_Id, LastName)')
+            ->assertSee('/student/textbook/examples/mysql-persons-erd-99', false)
+            ->assertDontSee('/student/textbook/examples/mysql-lab-schema-2-99', false);
+        $this->get('/student/lessons/mysql-queries/topics/sql-update')->assertOk()
+            ->assertSeeInOrder(['مثال 7 من الكتاب', 'WHERE SID = 3;']);
+        $this->get('/student/lessons/mysql-queries/topics/sql-delete')->assertOk()
+            ->assertSeeInOrder(['مثال 8 من الكتاب', 'WHERE SID = 7;']);
+        $this->get('/student/lessons/wordpress-site-design')->assertRedirect('/student/lessons/wordpress-install/topics/wp-themes');
+        $this->get('/student/lessons/wordpress-install/topics/wp-menus')->assertOk()
+            ->assertSee('مثال 3 من الكتاب')
+            ->assertSee('/student/textbook/examples/wordpress-site-design-3-249', false);
+        $this->get('/student/lessons/wordpress-install/topics/wp-nested-menus')->assertOk()
+            ->assertSee('مثال 4 من الكتاب')
+            ->assertSee('/student/textbook/examples/wordpress-site-design-4-252', false);
+        $this->get($image)->assertOk()->assertHeader('Content-Type', 'image/webp');
+        $this->get('/student/textbook/examples/missing-example')->assertNotFound();
+    }
+
+    public function test_wordpress_unit_exposes_three_ordered_lessons_and_their_topics(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $lessons = app(\App\Learning\Curriculum::class)->units()['wordpress']['lessons'];
+        $this->assertSame(['web-hosting', 'publish-site', 'wordpress-install'], array_keys($lessons));
+        $this->assertSame([11, 4, 22], array_values(array_map(fn ($lesson) => count($lesson['topics']), $lessons)));
+
+        foreach ($lessons as $slug => $lesson) {
+            foreach ($lesson['topics'] as $topic => $data) {
+                $this->get(route('student.lessons.topic', [$slug, $topic]))->assertOk()
+                    ->assertSee($data['title'])
+                    ->assertSee('id="'.$topic.'-heading"', false);
+            }
+        }
+
+        $this->get('/student/lessons?unit=wordpress&q=FileZilla')->assertOk()
+            ->assertSee('/student/lessons/publish-site/topics/publish-filezilla', false);
+        $this->get('/student/lessons/wordpress-editorial')->assertRedirect('/student/lessons/wordpress-install/topics/wp-settings');
+        $this->get('/student/lessons/wordpress-site-design/example')->assertDownload('site-menu-plan.txt');
+        $this->get('/student/lessons/wordpress-install')->assertOk()
+            ->assertSeeInOrder(['wp-web-development', 'wp-menu-bar', 'wp-menu-edit', 'wp-questions', 'wp-unit-questions'])
+            ->assertSee('جدول العمل الكامل')
+            ->assertSee('/student/textbook#page=215', false);
+        $this->get('/student/lessons/publish-site/topics/publish-cpanel-edit')->assertOk()
+            ->assertSeeInOrder(['استبدال الملفّ الرئيسيّ', 'data-example-code', 'ثمّ رفع الملفّ إلى الموقع', 'عرض الملفّ الجديد'], false);
+        $this->get('/student/lessons/wordpress-install/topics/wp-wordpress')->assertOk()
+            ->assertSeeInOrder(['صفحة 214', 'يتمّ الحصول على إعدادات الاتصال', 'صفحة 215', 'رفع الملفّات إلى خادم الاستضافة']);
+        $this->get('/student/lessons/wordpress-install/topics/wp-settings')->assertOk()
+            ->assertSee('textbook-reference-table')
+            ->assertSeeInOrder(['الإعدادات العامّة', 'إعدادات الكتابة', 'إعدادات القراءة', 'إعدادات المناقشة', 'إعدادات الوسائط', 'إعدادات الروابط الدائمة']);
+        $this->get('/student/lessons/wordpress-install/topics/wp-unit-questions')->assertOk()
+            ->assertSee('data-self-check', false)
+            ->assertSeeInOrder(['السؤال العاشر', 'دراسة حالة من الكتاب', 'مشروع الوحدة', 'نموذج التقويم الذاتي']);
+    }
+
+    public function test_mysql_unit_exposes_three_ordered_lessons_and_their_topics(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $curriculum = app(\App\Learning\Curriculum::class);
+        $lessons = $curriculum->units()['mysql']['lessons'];
+        $this->assertSame(['database-model', 'mysql-queries', 'interactive-school-project'], array_keys($lessons));
+
+        foreach ($lessons as $lesson => $definition) {
+            $this->assertNotEmpty($definition['topics']);
+            foreach (array_keys($definition['topics']) as $topic) {
+                $this->get(route('student.lessons.topic', [$lesson, $topic]))->assertOk();
+            }
+        }
+
+        $this->get('/student/lessons/php-mysql-link')->assertRedirect('/student/lessons/mysql-queries/topics/sql-connection');
+        $this->get('/student/lessons/mysql-queries/topics/sql-data-types')->assertOk()
+            ->assertSee('class="textbook-data-type">VARCHAR(n)', false);
+        $this->get('/student/lessons/mysql-queries/topics/sql-join')->assertOk()
+            ->assertSeeInOrder(['نشاط 6 من الكتاب', 'Courses', 'رخصة قيادة الحاسوب', 'تعديل سعر دورة']);
+        $this->get('/student/lessons/interactive-school-project/topics/site-unit-questions')->assertOk()
+            ->assertSeeInOrder(['السؤال الأوّل', 'د- فيجوال ستوديو كود.', 'تحقّق من إجاباتك', 'السؤال الثاني']);
+    }
+
+    public function test_php_and_oop_activities_preserve_the_book_order(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $curriculum = app(\App\Learning\Curriculum::class);
+        $expected = ['php-first-page' => 26, 'php-objects' => 7];
+
+        foreach ($curriculum->units()['php']['lessons'] as $lesson => $definition) {
+            $numbers = [];
+            foreach (array_keys($definition['topics']) as $topic) {
+                $activities = $curriculum->textbookActivities($lesson, $topic);
+                if ($activities) {
+                    $numbers = [...$numbers, ...array_keys($activities)];
+                    $this->get(route('student.lessons.topic', [$lesson, $topic]))->assertOk()
+                        ->assertSeeInOrder(array_map(fn ($number) => "نشاط {$number} من الكتاب", array_keys($activities)));
+                }
+            }
+            sort($numbers);
+            $this->assertSame(range(1, $expected[$lesson]), $numbers);
+        }
+
+        $this->get('/student/lessons/php-first-page/topics/variables')->assertOk()
+            ->assertSeeInOrder(['نشاط 7 من الكتاب', 'أصنّف أسماء المتغيّرات الآتية', '1first_student']);
+        $this->get('/student/lessons/php-objects/topics/project-structure')->assertOk()
+            ->assertDontSee('__DIR__')
+            ->assertSeeInOrder(['aria-label="index.php"', 'استدعاء ملفَّي header', 'ثالثًا- عمل مجلّد', 'رابعًا- أكتب في الملفّين', 'aria-label="header.php"', 'aria-label="footer.php"', 'خامسًا- اختبار المشروع'], false);
+    }
+
+    public function test_all_php_and_oop_topics_explain_their_syntax(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $curriculum = app(\App\Learning\Curriculum::class);
+
+        foreach ($curriculum->units()['php']['lessons'] as $lesson => $definition) {
+            foreach (array_keys($definition['topics']) as $topic) {
+                $this->get(route('student.lessons.topic', [$lesson, $topic]))->assertOk()
+                    ->assertSee('id="topic-syntax"', false)
+                    ->assertSeeInOrder(['ماذا يعني كل جزء؟', 'لماذا نكتبها هكذا؟', 'مثال قصير']);
+            }
+        }
+
+        $this->get('/student/lessons/php-first-page/topics/constants')->assertOk()
+            ->assertSeeInOrder(['define(name, value);', 'case_insensitive', 'MAX_SCORE']);
+        $this->get('/student/lessons/php-objects/topics/inheritance')->assertOk()
+            ->assertSee('parent::__construct($name)');
+    }
+
+    public function test_php_textbook_tables_are_rendered_under_their_lesson_and_topic(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/student/lessons/php-first-page/topics/types')->assertOk()
+            ->assertSeeInOrder(array_map(
+                fn (string $type) => '<bdi class="textbook-data-type">'.$type.'</bdi>',
+                ['String', 'Integer', 'Float / Double', 'Boolean', 'Array', 'Object', 'NULL', 'Resource'],
+            ), false)
+            ->assertSee('/student/textbook#page=23', false);
+        $this->get('/student/lessons/php-first-page/topics/operators')->assertOk()
+            ->assertSeeInOrder(['العمليات الحسابية', 'عمليات تعيين القيم والإحالة', 'عمليات المقارنة', 'عمليات الزيادة أو النقصان', 'العمليات النصية']);
+        $this->get('/student/lessons/php-first-page/topics/conditions')->assertOk()->assertSee('العمليات المنطقية');
+        $this->get('/student/lessons/php-first-page/topics/loops')->assertOk()->assertSee('جداول الكتاب');
+        $this->get('/student/lessons/php-first-page/topics/variables')->assertOk()->assertSee('1first_student');
+        $this->get('/student/lessons/php-first-page')->assertOk()
+            ->assertSeeInOrder(['php-first-page-plan-6', 'php-first-page-plan-7', 'php-first-page-plan-8', 'php-first-page-plan-9']);
+        $this->get('/student/lessons/php-objects')->assertOk()
+            ->assertSeeInOrder(['php-objects-plan-44', 'php-objects-plan-45', 'php-objects-plan-46']);
+        $this->get('/student/lessons/php-objects/topics/oop-review')->assertOk()->assertSee('Ebook#');
+        $this->get('/student/lessons/php-objects/topics/unit-project')->assertOk()->assertSee('نموذج التقويم الذاتي');
+        $this->get('/student/textbook/examples/php-objects-plan-46')->assertOk()->assertHeader('Content-Type', 'image/webp');
+    }
+
     public function test_lesson_completion_is_idempotent_and_private_to_each_student(): void
     {
         $first = User::factory()->create();
@@ -289,19 +460,46 @@ class AuthenticationTest extends TestCase
         $this->post('/student/lessons/missing/progress', ['completed' => 1])->assertNotFound();
         $this->assertDatabaseCount('lesson_progress', 1);
         $this->get($page)->assertSee('إلغاء إكمال الدرس');
-        $this->get('/student/dashboard')->assertDontSee('أساسيات لغة PHP');
+        $this->get('/student/dashboard')->assertOk()
+            ->assertDontSee('أساسيات لغة PHP')
+            ->assertSee('الأقسام المكتملة')
+            ->assertSee('16 من 28')
+            ->assertSee('max="28" value="16" aria-labelledby="php-progress-label"', false)
+            ->assertSee('max="60" value="0" aria-labelledby="mysql-progress-label"', false)
+            ->assertSee('max="37" value="0" aria-labelledby="wordpress-progress-label"', false);
 
         $this->actingAs($second)->get($page)->assertSee('سجّل الدرس كمكتمل');
         $this->post($page.'/progress', ['completed' => 0])->assertRedirect();
         $this->assertDatabaseCount('lesson_progress', 1);
         $this->actingAs($first)->post($page.'/progress', ['completed' => 0])->assertRedirect();
         $this->assertDatabaseCount('lesson_progress', 0);
+        $this->get('/student/dashboard')->assertOk()
+            ->assertSee('max="28" value="0" aria-labelledby="php-progress-label"', false);
+    }
+
+    public function test_exam_bank_provides_training_questions_for_every_student_lesson(): void
+    {
+        $this->actingAs(User::factory()->create())->get('/student/dashboard')
+            ->assertSee('بنك الامتحانات')->assertSee('/student/exams', false);
+        $bank = $this->get('/student/exams')->assertOk()->assertSee('سجل المحاولات')->viewData('bank');
+        $this->assertSame(['php', 'mysql', 'wordpress'], array_keys($bank));
+        foreach ($bank as $unit) {
+            foreach ($unit['lessons'] as $lesson) {
+                $this->assertGreaterThanOrEqual(5, count($lesson['levels']));
+                $this->assertEqualsCanonicalizing(['easy', 'medium', 'hard'], array_unique($lesson['levels']));
+            }
+        }
+        foreach (\Illuminate\Support\Facades\DB::table('exam_questions')->get() as $item) {
+            $this->assertArrayHasKey($item->answer, json_decode($item->choices, true));
+            $this->assertNotEmpty($item->explanation);
+        }
     }
 
     public function test_learning_content_and_progress_require_an_active_student(): void
     {
         $lesson = '/student/lessons/php-first-page';
         $this->get('/student/lessons')->assertRedirect('/login');
+        $this->get('/student/exams')->assertRedirect('/login');
         $this->get($lesson.'/example')->assertRedirect('/login');
         $this->get('/student/textbook')->assertRedirect('/login');
         $this->post($lesson.'/progress', ['completed' => 1])->assertRedirect('/login');
@@ -309,10 +507,12 @@ class AuthenticationTest extends TestCase
         $this->actingAs(User::factory()->create(['role' => User::ADMIN]))
             ->get($lesson)->assertForbidden();
         $this->get('/student/textbook')->assertForbidden();
+        $this->get('/student/exams')->assertForbidden();
         $this->post($lesson.'/progress', ['completed' => 1])->assertForbidden();
 
         $this->actingAs(User::factory()->create(['is_active' => false]))
-            ->get('/student/lessons')->assertRedirect('/login');
+            ->get('/student/exams')->assertRedirect('/login');
+        $this->get('/student/lessons')->assertRedirect('/login');
         $this->assertDatabaseCount('lesson_progress', 0);
     }
 

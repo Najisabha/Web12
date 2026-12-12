@@ -1,0 +1,642 @@
+{
+  "php-first-page": {
+    "syntax": [
+      {
+        "number": 1,
+        "title": "إنشاء صفحة test.php وتشغيلها",
+        "parts": [
+          {
+            "page": 13,
+            "image": "php-first-page-1-13",
+            "width": 914,
+            "height": 584
+          }
+        ]
+      }
+    ],
+    "variables": [
+      {
+        "number": 2,
+        "title": "تعريف عدة متغيرات في PHP",
+        "parts": [
+          {
+            "page": 18,
+            "image": "php-first-page-2-18",
+            "width": 914,
+            "height": 218
+          }
+        ]
+      }
+    ],
+    "operators": [
+      {
+        "number": 3,
+        "title": "العمليات على النصوص",
+        "parts": [
+          {
+            "page": 25,
+            "image": "php-first-page-3-25",
+            "width": 914,
+            "height": 340
+          }
+        ]
+      }
+    ],
+    "forms": [
+      {
+        "number": 4,
+        "title": "نموذج تسجيل يرسل البيانات بطريقة POST",
+        "parts": [
+          {
+            "page": 27,
+            "image": "php-first-page-4-27",
+            "width": 914,
+            "height": 707
+          },
+          {
+            "page": 28,
+            "image": "php-first-page-4-28",
+            "width": 914,
+            "height": 1182
+          }
+        ]
+      }
+    ],
+    "conditions": [
+      {
+        "number": 5,
+        "title": "تنفيذ جملة طباعة عند تحقق شرط if",
+        "parts": [
+          {
+            "page": 30,
+            "image": "php-first-page-5-30",
+            "width": 914,
+            "height": 367
+          }
+        ]
+      }
+    ],
+    "loops": [
+      {
+        "number": 6,
+        "title": "استخدام حلقة while مع عدّاد",
+        "parts": [
+          {
+            "page": 34,
+            "image": "php-first-page-6-34",
+            "width": 914,
+            "height": 680
+          }
+        ]
+      }
+    ],
+    "functions": [
+      {
+        "number": 7,
+        "title": "تعريف الدالة writeMsg واستدعاؤها",
+        "parts": [
+          {
+            "page": 36,
+            "image": "php-first-page-7-36",
+            "width": 914,
+            "height": 626
+          }
+        ]
+      },
+      {
+        "number": 8,
+        "title": "استخدام القيم الافتراضية لمعاملات الدالة",
+        "parts": [
+          {
+            "page": 37,
+            "image": "php-first-page-8-37",
+            "width": 914,
+            "height": 395
+          },
+          {
+            "page": 38,
+            "image": "php-first-page-8-38",
+            "width": 914,
+            "height": 381
+          }
+        ]
+      },
+      {
+        "number": 9,
+        "title": "إرجاع مساحة مربع من دالة",
+        "parts": [
+          {
+            "page": 38,
+            "image": "php-first-page-9-38",
+            "width": 914,
+            "height": 436
+          }
+        ]
+      },
+      {
+        "number": 10,
+        "title": "التصريح بنوع القيمة المعادة من الدالة",
+        "parts": [
+          {
+            "page": 39,
+            "image": "php-first-page-10-39",
+            "width": 914,
+            "height": 395
+          }
+        ]
+      }
+    ],
+    "arrays": [
+      {
+        "number": 11,
+        "title": "تمثيل أسماء الطلاب قبل استخدام المصفوفة",
+        "parts": [
+          {
+            "page": 39,
+            "image": "php-first-page-11-39",
+            "width": 914,
+            "height": 272
+          }
+        ]
+      }
+    ],
+    "array-types": [
+      {
+        "number": 12,
+        "title": "تخزين علامات المواد في مصفوفة ذات مفاتيح",
+        "parts": [
+          {
+            "page": 42,
+            "image": "php-first-page-12-42",
+            "width": 914,
+            "height": 626
+          }
+        ]
+      }
+    ]
+  },
+  "php-objects": {
+    "oop-concept": [
+      {
+        "number": 1,
+        "title": "الإضاءة مثالًا على حالة الكائن وسلوكه",
+        "parts": [
+          {
+            "page": 47,
+            "image": "php-objects-1-47",
+            "width": 914,
+            "height": 164
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "خصائص كائن السيارة وحالته وسلوكه",
+        "parts": [
+          {
+            "page": 47,
+            "image": "php-objects-2-47",
+            "width": 914,
+            "height": 177
+          }
+        ]
+      }
+    ],
+    "class-object": [
+      {
+        "number": 3,
+        "title": "صنف السيارة والكائنات المنشأة منه",
+        "parts": [
+          {
+            "page": 48,
+            "image": "php-objects-3-48",
+            "width": 914,
+            "height": 463
+          }
+        ]
+      }
+    ],
+    "constructor": [
+      {
+        "number": 4,
+        "title": "تهيئة خصائص الصنف Person باستخدام الباني",
+        "parts": [
+          {
+            "page": 51,
+            "image": "php-objects-4-51",
+            "width": 914,
+            "height": 1168
+          }
+        ]
+      }
+    ],
+    "destructor": [
+      {
+        "number": 5,
+        "title": "إضافة دالة الهدّام إلى الصنف Person",
+        "parts": [
+          {
+            "page": 52,
+            "image": "php-objects-5-52",
+            "width": 914,
+            "height": 558
+          }
+        ]
+      }
+    ],
+    "inheritance": [
+      {
+        "number": 6,
+        "title": "ثلاثة أصناف ترث الخصائص والسلوك من صنف مشترك",
+        "parts": [
+          {
+            "page": 55,
+            "image": "php-objects-6-55",
+            "width": 914,
+            "height": 1182
+          }
+        ]
+      }
+    ],
+    "overriding": [
+      {
+        "number": 7,
+        "title": "إعادة تعريف طريقة في صنف سيارة مشتق",
+        "parts": [
+          {
+            "page": 56,
+            "image": "php-objects-7-56",
+            "width": 914,
+            "height": 843
+          }
+        ]
+      }
+    ],
+    "scope": [
+      {
+        "number": 8,
+        "title": "استخدام العامل :: من خارج الصنف",
+        "parts": [
+          {
+            "page": 57,
+            "image": "php-objects-8-57",
+            "width": 914,
+            "height": 354
+          }
+        ]
+      },
+      {
+        "number": 9,
+        "title": "استخدام العامل :: من داخل الصنف",
+        "parts": [
+          {
+            "page": 57,
+            "image": "php-objects-9-57",
+            "width": 914,
+            "height": 693
+          }
+        ]
+      }
+    ],
+    "encapsulation": [
+      {
+        "number": 10,
+        "title": "تغليف بيانات الأقسام في شركة",
+        "parts": [
+          {
+            "page": 59,
+            "image": "php-objects-10-59",
+            "width": 914,
+            "height": 259
+          }
+        ]
+      },
+      {
+        "number": 11,
+        "title": "تغليف خصائص الطالب باستخدام طرق الوصول",
+        "parts": [
+          {
+            "page": 60,
+            "image": "php-objects-11-60",
+            "width": 914,
+            "height": 978
+          }
+        ]
+      }
+    ]
+  },
+  "database-model": {
+    "db-relational": [
+      {
+        "number": 1,
+        "title": "ربط جدول المواطنين بجدول الأسرة باستخدام رقم الهوية",
+        "parts": [
+          {
+            "page": 78,
+            "image": "database-model-1-78",
+            "width": 914,
+            "height": 531
+          }
+        ]
+      }
+    ],
+    "db-table-relations": [
+      {
+        "number": 2,
+        "title": "علاقة واحد إلى واحد بين فرع البنك ومديره",
+        "parts": [
+          {
+            "page": 81,
+            "image": "database-model-2-81",
+            "width": 914,
+            "height": 273
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "title": "علاقة واحد إلى متعدد بين العميل وحساباته",
+        "parts": [
+          {
+            "page": 82,
+            "image": "database-model-3-82",
+            "width": 914,
+            "height": 232
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "title": "علاقة متعدد إلى متعدد بين الموظفين والعملاء",
+        "parts": [
+          {
+            "page": 82,
+            "image": "database-model-4-82",
+            "width": 914,
+            "height": 219
+          }
+        ]
+      }
+    ]
+  },
+  "mysql-queries": {
+    "sql-create-table": [
+      {
+        "number": 1,
+        "title": "إنشاء جدول الأخبار باستخدام CREATE TABLE",
+        "parts": [
+          {
+            "page": 97,
+            "image": "mysql-lab-schema-1-97",
+            "width": 914,
+            "height": 259
+          }
+        ]
+      }
+    ],
+    "sql-constraints": [
+      {
+        "number": 2,
+        "title": "تعريف المفتاح الأساسي في المخطط وأمر SQL",
+        "parts": [
+          {
+            "page": 99,
+            "image": "mysql-lab-schema-2-99",
+            "width": 914,
+            "height": 951
+          },
+          {
+            "page": 99,
+            "image": "mysql-persons-erd-99",
+            "width": 780,
+            "height": 253,
+            "alt": "مخطط علاقة الأشخاص بالطلبات وتحديد المفتاح الرئيسي لكل كيان"
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "title": "منع القيم الفارغة بالقيد NOT NULL",
+        "parts": [
+          {
+            "page": 100,
+            "image": "mysql-lab-schema-3-100",
+            "width": 914,
+            "height": 571
+          },
+          {
+            "page": 100,
+            "image": "mysql-not-null-100",
+            "width": 755,
+            "height": 191,
+            "alt": "خيارات الأعمدة في phpMyAdmin مع ترك خيار Null غير محدّد"
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "title": "منع القيم المكررة بالقيد UNIQUE",
+        "parts": [
+          {
+            "page": 100,
+            "image": "mysql-lab-schema-4-100",
+            "width": 914,
+            "height": 381
+          },
+          {
+            "page": 101,
+            "image": "mysql-lab-schema-4-101",
+            "width": 914,
+            "height": 300
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "title": "فحص قيمة الحقل بالقيد CHECK",
+        "parts": [
+          {
+            "page": 101,
+            "image": "mysql-lab-schema-5-101",
+            "width": 914,
+            "height": 341
+          }
+        ]
+      },
+      {
+        "number": 6,
+        "title": "تحديد قيمة افتراضية للحقل",
+        "parts": [
+          {
+            "page": 101,
+            "image": "mysql-lab-schema-6-101",
+            "width": 914,
+            "height": 354
+          },
+          {
+            "page": 102,
+            "image": "mysql-lab-schema-6-102",
+            "width": 914,
+            "height": 327
+          }
+        ]
+      }
+    ],
+    "sql-update": [
+      {
+        "number": 7,
+        "title": "تعديل البريد والعمر لسجل طالب باستخدام UPDATE",
+        "parts": [
+          {
+            "page": 108,
+            "image": "mysql-queries-7-108",
+            "width": 914,
+            "height": 259
+          }
+        ]
+      }
+    ],
+    "sql-delete": [
+      {
+        "number": 8,
+        "title": "حذف سجل طالب باستخدام DELETE وشرط WHERE",
+        "parts": [
+          {
+            "page": 108,
+            "image": "mysql-queries-8-108",
+            "width": 914,
+            "height": 177
+          }
+        ]
+      }
+    ],
+    "sql-connection": [
+      {
+        "number": 9,
+        "title": "إنشاء ملف config.php للاتصال بقاعدة البيانات",
+        "parts": [
+          {
+            "page": 110,
+            "image": "php-mysql-link-9-110",
+            "width": 914,
+            "height": 720
+          }
+        ]
+      }
+    ]
+  },
+  "web-hosting": {
+    "hosting-dns": [
+      {
+        "number": 1,
+        "title": "دور DNS عند فتح موقع في المتصفح",
+        "parts": [
+          {
+            "page": 172,
+            "image": "web-hosting-1-172",
+            "width": 914,
+            "height": 300
+          }
+        ]
+      }
+    ],
+    "hosting-requirements": [
+      {
+        "number": 2,
+        "title": "مقارنة متطلبات الموقع بافتتاح محلّ تجاري",
+        "parts": [
+          {
+            "page": 174,
+            "image": "web-hosting-2-174",
+            "width": 914,
+            "height": 842
+          }
+        ]
+      }
+    ],
+    "hosting-email": [
+      {
+        "number": 3,
+        "title": "الوصول إلى بريد الموقع عبر webmail",
+        "parts": [
+          {
+            "page": 186,
+            "image": "web-hosting-3-186",
+            "width": 914,
+            "height": 177
+          }
+        ]
+      }
+    ]
+  },
+  "wordpress-install": {
+    "wp-posts": [
+      {
+        "number": 1,
+        "title": "تنظيم تدوينات السفر بالتصنيفات والوسوم",
+        "parts": [
+          {
+            "page": 237,
+            "image": "wordpress-editorial-1-237",
+            "width": 914,
+            "height": 191
+          }
+        ]
+      }
+    ],
+    "wp-pages": [
+      {
+        "number": 2,
+        "title": "أمثلة على صفحات الموقع ذات المحتوى الثابت",
+        "parts": [
+          {
+            "page": 241,
+            "image": "wordpress-editorial-2-241",
+            "width": 914,
+            "height": 164
+          }
+        ]
+      }
+    ],
+    "wp-menus": [
+      {
+        "number": 3,
+        "title": "إنشاء القائمة الرئيسية وإضافة عناصر إليها",
+        "parts": [
+          {
+            "page": 249,
+            "image": "wordpress-site-design-3-249",
+            "width": 914,
+            "height": 910
+          },
+          {
+            "page": 250,
+            "image": "wordpress-site-design-3-250",
+            "width": 914,
+            "height": 1087
+          },
+          {
+            "page": 251,
+            "image": "wordpress-site-design-3-251",
+            "width": 914,
+            "height": 395
+          }
+        ]
+      }
+    ],
+    "wp-nested-menus": [
+      {
+        "number": 4,
+        "title": "ترتيب قائمة WordPress بثلاثة مستويات",
+        "parts": [
+          {
+            "page": 252,
+            "image": "wordpress-site-design-4-252",
+            "width": 914,
+            "height": 639
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -78,7 +78,6 @@
                         <div class="col-md-6 col-xl-4">
                             <article class="subject-card lesson-card h-100">
                                 <div class="lesson-meta mb-2">
-                                    <span><i class="bi bi-clock" aria-hidden="true"></i> {{ $lesson['minutes'] }} د</span>
                                     @if ($completed->containsStrict($lesson['slug']))
                                         <span class="lesson-completed"><i class="bi bi-check-circle" aria-hidden="true"></i> مكتمل</span>
                                     @endif

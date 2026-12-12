@@ -1,59 +1,127 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Web12
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+منصة تعليمية عربية لطلاب الصف الثاني عشر، تغطي PHP وMySQL وWordPress. تجمع المنصة الدروس والأمثلة العملية والكتاب المدرسي ومتابعة التقدّم في واجهة متجاوبة باتجاه RTL. استُلهم تنظيم تجربة التعلم من [Web11](https://github.com/Najisabha/Web11).
 
-## About Laravel
+## ما توفره المنصة
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- **الزائر** يطّلع على المواد من الصفحة الرئيسية ويسجّل الدخول باسم المستخدم وكلمة المرور. ينشئ المشرف حسابات الطلاب.
+- **الطالب** يتصفّح الدروس والموضوعات ويبحث فيها، ويستفيد من الأمثلة القابلة للتنزيل وشرح الخطوات والوسائل المساندة حيث تتوفر، ويطّلع على كتاب المنهاج ويتابع الدروس التي أكملها.
+- **المشرف** يرى عدد الطلاب، ويبحث عن حساباتهم ويضيفها ويعدّلها ويعيد تعيين كلمات المرور ويفعّل الحسابات أو يعطّلها. يُحذف حساب الطالب منطقيًا بعد التأكيد، ويبقى سجله في قاعدة البيانات. يستطيع المشرف أيضًا إدارة موضوعات الدروس من قسم الموضوعات.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+صفحة الدخول موحّدة للدورين، ويحدد الخادم الوجهة حسب الدور. تُجزّأ كلمات المرور وتُقيّد محاولات الدخول، وتبطل جلسات الطالب عند تعطيل حسابه أو إعادة تعيين كلمة مروره.
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+يفتح الطالب «بنك الامتحانات» عبر `/student/exams` للتدرّب على درس أو وحدة، أو لاختيار امتحان منشور. يبدأ الخادم المحاولة عند `POST /student/exams/start` ويصحّحها عند `POST /student/exams/submit`. للامتحان المؤقت مهلة وصول إضافية قدرها خمس ثوانٍ، وبعدها تُحسب الإجابات متروكة. يمكن تكرار المحاولة. تظهر المحاولات المسلّمة فقط في تقارير المشرف. يحتفظ المتصفح بنسخة محلية للطالب، وحذفها لا يغيّر تقارير المشرف. تبقى المحاولات القديمة التي سبقت التحديث في المتصفح فقط.
 
-## Learning Laravel
+### إدارة المنصة
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+بعد تشغيل `php artisan migrate`، تتاح للمشرف الصفحات التالية ضمن `/admin`.
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+- تجمع `manage/units` المواد والوحدات في مستوى واحد. تضبط `manage/lessons` الدروس وترتيبها. تُضاف أقسام الدرس من `topics`. إخفاء وحدة أو درس يحجب محتواه عن الطالب ويحفظ التقدّم.
+- تضم `manage/questions` نسخة أولية من أسئلة التدريب. التعديل عليها مستقل عن نصوص الكتاب وأسئلة التحقّق داخل الموضوعات. تُكتب الخيارات كلٌّ في سطر، ويبدأ رقم الإجابة من 1.
+- تنشر `manage/exams` امتحانات حسب الدرس والصعوبة وعدد الأسئلة والمدة. تُسحب أسئلة عشوائية لكل محاولة. لا يظهر امتحان إذا أُخفي درسه أو لم تعد الأسئلة المنشورة كافية.
+- تجمع `results` النتائج وإحصاءات الوحدات مع تصفية حسب الطالب والامتحان والفترة. تضبط `settings` رقم واتساب ومدة مؤقت التدريب الافتراضية وإعلان لوحة الطالب.
 
-## Laravel Sponsors
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## التشغيل محليًا
 
-### Premium Partners
+### المتطلبات
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+- PHP 8.2 أو أحدث وComposer 2. يلزم امتداد `pdo_mysql` للاتصال بقاعدة MySQL و`pdo_sqlite` لتشغيل الاختبارات.
+- MySQL يعمل محليًا أو على مضيف متاح. يمكن تشغيل MySQL من لوحة XAMPP في بيئة Windows.
+- تستخدم الواجهة Blade وBootstrap 5.3 وBootstrap Icons وخط Cairo وملفات CSS وJavaScript مباشرة. يعتمد تحميل Bootstrap والخط على اتصال بالإنترنت. تشغيل واجهات Web12 الحالية لا يتطلب Node.js أو بناء Vite.
 
-## Contributing
+### تشغيل المشروع المجهّز مسبقًا
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+نفّذ الأوامر من جذر نسخة Laravel، حيث يوجد ملف `artisan`. مسار النسخة المحلية الحالية هو `C:\Users\MSI\Documents\GitHub\Web12`.
 
-## Code of Conduct
+```powershell
+Set-Location 'C:\Users\MSI\Documents\GitHub\Web12'
+php artisan config:clear
+php artisan migrate:status
+php artisan migrate
+php artisan serve --host=127.0.0.1 --port=8000
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+افتح [الصفحة الرئيسية محليًا](http://127.0.0.1:8000). عند غياب مجلد `vendor`، شغّل `composer install` أولًا. عند تشغيل التطبيق عبر Apache، وجّه `DocumentRoot` إلى مجلد `public/`.
 
-## Security Vulnerabilities
+### إعداد نسخة محلية جديدة من المستودع
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+1. شغّل `composer install`. إذا لم يوجد ملف `.env`، أنشئه باستعمال `Copy-Item .env.example .env`.
+2. أنشئ قاعدة MySQL محلية فارغة، ثم اضبط `DB_CONNECTION=mysql` و`DB_HOST` و`DB_PORT` و`DB_DATABASE` و`DB_USERNAME` و`DB_PASSWORD` في `.env`. اضبط `APP_URL=http://127.0.0.1:8000`.
+3. شغّل `php artisan key:generate` مرة واحدة فقط إذا كانت قيمة `APP_KEY` فارغة في ملف البيئة الجديد. احتفظ بالمفتاح وإعدادات الاتصال عند العمل على نسخة قائمة.
+4. نفّذ أوامر التشغيل السابقة. استخدم `php artisan migrate` لتطبيق الترحيلات المعلّقة مع الحفاظ على البيانات.
 
-## License
+### تهيئة المشرف وإضافة أول طالب
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+اضبط القيم التالية في ملف `.env` المحلي واحفظ كلمة المرور فيه فقط.
+
+```dotenv
+ADMIN_NAME="Administrator"
+ADMIN_USERNAME=admin
+ADMIN_PASSWORD=
+```
+
+يتطلب الأمر كلمة مرور من 14 حرفًا على الأقل وبحد أقصى 72 بايت تتضمن أحرفًا كبيرة وصغيرة ورقمًا ورمزًا، وتخلو من اسم المستخدم.
+
+```powershell
+php artisan config:clear
+php artisan web12:admin
+```
+
+ينشئ الأمر حساب المشرف الوحيد أو يحدّثه. ادخل إلى `/login` ثم اختر **إدارة الطلاب ← إضافة طالب**. شارك بيانات الدخول الأولية مع الطالب عبر قناة خاصة.
+
+## المسارات الرئيسية
+
+| المسار | الوظيفة |
+| --- | --- |
+| `/` | الصفحة العامة |
+| `/login` | الدخول الموحّد، ويحوّل إليه رابط `/admin/login` القديم |
+| `POST /logout` | إنهاء الجلسة |
+| `/student/dashboard` | لوحة الطالب وتقدّمه |
+| `/student/lessons` | قائمة الدروس والبحث فيها |
+| `/student/lessons/{lesson}` | عرض الدرس وفتح موضوعاته وتنزيل أمثلته وتحديث تقدّمه |
+| `/student/lessons/{lesson}/topics/{topic}` | عرض موضوع من الدرس مع أمثلة الكتاب وأنشطته وأسئلته بحسب الموضوع |
+| `/student/textbook` | فتح كتاب المنهاج |
+| `/student/textbook/examples/{image}` | عرض مقتطف من مثال الكتاب للطالب |
+| `/admin/dashboard` | لوحة المشرف |
+| `/admin/students` | إدارة حسابات الطلاب |
+| `/admin/topics` | إدارة موضوعات الدروس |
+
+يعرض `php artisan route:list` المسارات الفرعية وطرق HTTP.
+
+تُعرض وحدة قواعد البيانات في ثلاثة دروس. الروابط القديمة `/student/lessons/mysql-lab-schema` و`/student/lessons/php-mysql-link` تحوّل إلى موضوعَي إنشاء الجداول والاتصال بقاعدة البيانات في الدرس الثاني.
+
+تُعرض وحدة عولمة الموقع في ثلاثة دروس. يقود رابط `/student/lessons/wordpress-editorial` إلى موضوع إعدادات ووردبريس، ويقود رابط `/student/lessons/wordpress-site-design` إلى موضوع المظهر والقوالب، وكلاهما في الدرس الثالث.
+
+## بنية المشروع والبيانات
+
+| المسار | المحتوى |
+| --- | --- |
+| `routes/web.php` و`bootstrap/app.php` | المسارات وربط الوسائط والصلاحيات |
+| `app/Http/` و`app/Models/` | وحدات التحكم والطلبات والوسائط ونماذج Eloquent |
+| `app/Learning/` و`resources/learning/` | منطق قراءة المنهاج وتعريفات المواد والدروس ومحتواها الأساسي |
+| `resources/views/` و`public/web12/` | قوالب Blade ومكوّناتها وملفات الواجهة |
+| `database/migrations/` | تغييرات المخطط، ومنها حسابات المستخدمين وتقدّم الدروس والموضوعات |
+| `web12 book.pdf` | كتاب المنهاج، يقدّمه مسار محمي للطالب |
+| `tests/` و`phpunit.xml` | الاختبارات وإعداد بيئتها المعزولة |
+
+يحفظ جدول `users` الحسابات والأدوار وحالة الحساب والحذف المنطقي. يحفظ جدول `lesson_progress` تقدّم الطلاب، ويحفظ جدول `lesson_topics` الموضوعات التي تُدار من لوحة المشرف. تبقى تعريفات المنهاج الأساسية في ملفات المشروع.
+
+## التحقق وحل المشكلات
+
+```powershell
+php artisan config:clear
+php artisan migrate:status
+php artisan route:list
+php artisan test
+```
+
+تستخدم اختبارات المصادقة SQLite في الذاكرة. إذا تعذر الاتصال بقاعدة التطوير، تحقّق من تشغيل MySQL وإعدادات الاتصال في `.env`. إذا رُفض دخول المشرف بعد تغيير إعداداته، أعد تشغيل `config:clear` ثم `web12:admin`. نفّذ `php artisan view:clear` عند استمرار ظهور نسخة قديمة من القالب.
+
+قواعد العمل في المستودع موثّقة في [AGENTS.md](AGENTS.md).
+
+### إدارة بنك الأسئلة وملفات Excel
+
+في صفحة المشرف `/admin/manage/questions` يمكن الجمع بين البحث وفلاتر الوحدة والدرس والصعوبة. يستعمل Excel مكتبة PhpSpreadsheet عبر Composer مع امتدادي PHP ‏zip وgd. نزّل القالب من زر الاستيراد، وانسخ أسماء الوحدات والدروس من ورقة «دليل الدروس». اكتب الخيارات بالترتيب من 1 إلى 8 مع خيارين على الأقل، ورقم الإجابة يبدأ من 1. تبقى الحالة الفارغة مخفية. يضيف الاستيراد الصفوف بما فيها المكررة، ويرفض الملف كاملًا عند وجود خطأ. لا يفرض التطبيق حدًا لحجم الملف أو عدد الأسئلة. تُرفع الملفات الكبيرة على أجزاء من 4 ميغابايت وتُقرأ الصفوف تدريجيًا عبر OpenSpout. تبقى سعة التخزين ومهلة الخادم وحدود صيغة Excel عوامل عملية.
+
+تحت المسار نفسه يتيح GET تنزيل القالب من `/template` وتصدير البنك كاملًا من `/export`، ويستقبل POST الملف في `/import`. يحذف DELETE سؤالًا عبر `/{id}` أو كل البنك عبر `/all` بعد التأكيد، بغض النظر عن التصفية. تبقى المحاولات السابقة محفوظة.

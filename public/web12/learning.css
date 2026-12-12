@@ -15,6 +15,47 @@
 }
 .learning-hero-progress strong { font-size: 2rem; }
 .learning-hero-progress progress { width: 100%; height: .85rem; accent-color: #9dbaff; }
+.textbook-tables {
+    min-width: 0;
+    padding: clamp(.8rem, 3vw, 1.5rem);
+    border: 1px solid #82b99b;
+    border-radius: 1rem;
+    background: #e8f7ed;
+    color: #173e2a;
+    scroll-margin-top: 1rem;
+}
+.lesson-body > .textbook-tables { margin-bottom: 1rem; }
+.textbook-table-card {
+    padding: clamp(.65rem, 2vw, 1rem);
+    border: 1px solid #a9cdb7;
+    border-radius: .75rem;
+    background: #f1faf4;
+}
+.textbook-table-card + .textbook-table-card { margin-block-start: .8rem; }
+.textbook-reference-table {
+    --bs-table-color: #173e2a;
+    --bs-table-bg: #f1faf4;
+    --bs-table-border-color: #b6d4c0;
+}
+.textbook-reference-table-wide { min-width: 31rem; }
+.textbook-reference-table thead { --bs-table-bg: #ccebd7; }
+.textbook-reference-table code {
+    display: inline-block;
+    color: #173e2a;
+    white-space: nowrap;
+}
+.textbook-table-sources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .35rem .9rem;
+    margin-block-start: .65rem;
+    font-size: .9rem;
+}
+.textbook-table-sources a { color: #235941; }
+.textbook-data-type { color: #a31b26; font-weight: 700; }
+.topic-hero .textbook-data-type { color: #ffb5bb; }
+.textbook-code pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.textbook-result-text { white-space: pre-line; overflow-wrap: anywhere; }
 .continue-panel {
     display: flex;
     justify-content: space-between;

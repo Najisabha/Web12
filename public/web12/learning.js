@@ -21,8 +21,7 @@ for (const copyButton of document.querySelectorAll('[data-copy-example]')) {
     });
 }
 
-const quiz = document.querySelector('[data-self-check]');
-if (quiz) {
+for (const quiz of document.querySelectorAll('[data-self-check]')) {
     const questions = quiz.querySelectorAll('.lesson-question');
     const summary = quiz.querySelector('[data-quiz-result]');
     quiz.querySelector('button[type="submit"]').hidden = false;
