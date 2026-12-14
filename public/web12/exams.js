@@ -101,7 +101,7 @@
         const limit = Math.min(available, Number(get('amount').value));
         get('availability').textContent = !lesson.value ? 'اختر المادة والدرس لعرض عدد الأسئلة المتاحة.'
             : available ? 'الأسئلة المتاحة ' + available + ' · سيضم الامتحان ' + limit + ' من دون تكرار.'
-            : 'لا توجد أسئلة بهذا المستوى. جرّب المستوى المختلط.';
+                : 'لا توجد أسئلة بهذا المستوى. جرّب المستوى المختلط.';
         get('start').disabled = !!lesson.value && !available;
     }
 
@@ -175,20 +175,6 @@
 
     const asciiToken = /^[A-Za-z0-9_.\-]+(?:\s+[A-Za-z0-9_.\-]+)*$/;
 
-    function buildSequence(items, renderItem, extraClass = '') {
-        const wrap = element('span', '', 'exam-seq' + (extraClass ? ' ' + extraClass : ''));
-        wrap.dir = 'ltr';
-        items.forEach((item, idx) => {
-            if (idx) {
-                const arrow = element('span', '→', 'exam-seq-arrow');
-                arrow.setAttribute('aria-hidden', 'true');
-                wrap.append(arrow);
-            }
-            wrap.append(renderItem(item));
-        });
-        return wrap;
-    }
-
     function sequenceNode(text) {
         const trimmed = text.trim();
         if (!trimmed) return null;
@@ -197,47 +183,73 @@
             if (rowParts.length >= 2) {
                 const parsedRows = rowParts.map(part => part.split(/\s*[،,]\s*/).map(s => s.trim()));
                 if (parsedRows.every(cells => cells.length >= 2 && cells.every(c => asciiToken.test(c)))) {
-                    return buildSequence(parsedRows, cells => {
+                    const wrap = element('span', '', 'exam-seq exam-seq-rows');
+                    wrap.dir = 'ltr';
+                    parsedRows.forEach((cells, idx) => {
+                        if (idx) wrap.append(element('span', '→', 'exam-seq-arrow'));
                         const rowEl = element('span', '', 'exam-seq-row');
                         cells.forEach(cell => {
                             const cellEl = element('span', '', 'exam-seq-cell');
                             cellEl.append(nullAwareCell(cell));
                             rowEl.append(cellEl);
                         });
-                        return rowEl;
-                    }, 'exam-seq-rows');
+                        wrap.append(rowEl);
+                    });
+                    wrap.querySelectorAll('.exam-seq-arrow').forEach(el => el.setAttribute('aria-hidden', 'true'));
+                    return wrap;
                 }
                 if (rowParts.every(item => asciiToken.test(item))) {
-                    return buildSequence(rowParts, item => {
+                    const wrap = element('span', '', 'exam-seq');
+                    wrap.dir = 'ltr';
+                    rowParts.forEach((item, idx) => {
+                        if (idx) {
+                            const arrow = element('span', '→', 'exam-seq-arrow');
+                            arrow.setAttribute('aria-hidden', 'true');
+                            wrap.append(arrow);
+                        }
                         const chip = element('span', '', 'exam-seq-chip');
                         chip.append(nullAwareCell(item));
-                        return chip;
+                        wrap.append(chip);
                     });
+                    return wrap;
                 }
             }
         }
         if (trimmed.includes('،')) {
             const items = trimmed.split(/\s*،\s*/).filter(Boolean);
             if (items.length >= 2 && items.every(item => asciiToken.test(item))) {
-                return buildSequence(items, item => {
+                const wrap = element('span', '', 'exam-seq');
+                wrap.dir = 'ltr';
+                items.forEach((item, idx) => {
+                    if (idx) {
+                        const arrow = element('span', '→', 'exam-seq-arrow');
+                        arrow.setAttribute('aria-hidden', 'true');
+                        wrap.append(arrow);
+                    }
                     const chip = element('span', '', 'exam-seq-chip');
                     chip.append(nullAwareCell(item));
-                    return chip;
+                    wrap.append(chip);
                 });
+                return wrap;
             }
         }
         return null;
     }
 
+    const fileUrlPattern = /(?:https?:\/\/[A-Za-z0-9.-]+(?::\d+)?\/)?[\w./-]*[\w-](?:\.(?:php|sql|html?))+(?:\/(?:[\w-]+|\.(?=[\w/-])))*\/?(?:\?(?:[\w=&%+-]+(?:\.[\w=&%+-]+)*))?(?:#[\w-]+(?:\.[\w-]+)*)?(?![A-Za-z0-9_])/i;
+
     function inlineText(parent, text) {
-        const pattern = /[\w./-]+\.(?:php|sql|html?)\b|[A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*(?:\s*[؛،]\s*[A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*)+/gi;
+        const pattern = new RegExp(
+            fileUrlPattern.source + '|[A-Za-z0-9_.-]+(?:\\s+[A-Za-z0-9_.-]+)*(?:\\s*[؛،]\\s*[A-Za-z0-9_.-]+(?:\\s+[A-Za-z0-9_.-]+)*)+',
+            'gi'
+        );
         let start = 0;
         for (const match of text.matchAll(pattern)) {
             const token = match[0];
             let replacement = null;
-            if (/\.(php|sql|html?)$/i.test(token)) {
-                const ext = token.match(/\.(php|sql|html?)$/i)[1].toLowerCase();
-                replacement = element('bdi', token, 'exam-file ' + ext);
+            const extMatch = token.match(/\.(php|sql|html?)(?=[./?#]|$)/i);
+            if (extMatch) {
+                replacement = element('bdi', token, 'exam-file ' + extMatch[1].toLowerCase());
                 replacement.dir = 'ltr';
             } else {
                 replacement = sequenceNode(token);
@@ -330,10 +342,17 @@
             }
             if (!trimmedValue.includes('\n')) {
                 const commaParts = trimmedValue.split(/\s*,\s*/).filter(Boolean);
-                const slashPair = /^[A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*\s*\/\s*[A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*$/;
+                const slashPair = /^[A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*\s+\/\s+[A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*$/;
                 if ((commaParts.length >= 2 && commaParts.every(p => asciiToken.test(p))) || slashPair.test(trimmedValue)) {
                     const bdi = element('bdi', trimmedValue, 'exam-ltr-list');
                     bdi.dir = 'ltr';
+                    box.append(bdi);
+                    return;
+                }
+                if (!/[\u0600-\u06ff]/.test(trimmedValue) && fileUrlPattern.test(trimmedValue) && /[;=&]/.test(trimmedValue)) {
+                    const bdi = element('bdi', '', 'exam-ltr-line');
+                    bdi.dir = 'ltr';
+                    inlineText(bdi, trimmedValue);
                     box.append(bdi);
                     return;
                 }
@@ -365,7 +384,7 @@
                 const language = sql.test(line) ? 'sql' : /^<\/?[a-z][^>]*>/i.test(line) ? 'html' : php.test(line) ? 'php' : null;
                 if (language && !/^[^;]*[؟]$/.test(line)) {
                     const block = [parts[i]];
-                    while (i + 1 < parts.length && parts[i+1].trim() && !/^\s*[\u0600-\u06ff]/.test(parts[i+1])) {
+                    while (i + 1 < parts.length && parts[i + 1].trim() && !/^\s*[\u0600-\u06ff]/.test(parts[i + 1])) {
                         block.push(parts[++i]);
                     }
                     box.append(codePanel(block.join('\n'), language));
@@ -421,8 +440,8 @@
         get('exam-progress').max = questions.length;
         get('exam-progress').value = index + 1;
         if (scroll) {
-            get('questions').children[index].focus({preventScroll: true});
-            get('attempt').scrollIntoView({block: 'start'});
+            get('questions').children[index].focus({ preventScroll: true });
+            get('attempt').scrollIntoView({ block: 'start' });
         }
     }
 
@@ -437,7 +456,7 @@
     }
 
     function focusTitle() {
-        get('exam-title').focus({preventScroll: true});
+        get('exam-title').focus({ preventScroll: true });
         get('attempt').scrollIntoView();
     }
 
@@ -450,7 +469,7 @@
     };
 
     for (const button of document.querySelectorAll('[data-exam]')) {
-        button.onclick = () => start({exam: Number(button.dataset.exam)});
+        button.onclick = () => start({ exam: Number(button.dataset.exam) });
     }
 
     async function start(options) {
@@ -520,7 +539,7 @@
         get('finish').disabled = true;
         let result;
         try {
-            result = await post('submit', {id: attempt.id, answers});
+            result = await post('submit', { id: attempt.id, answers });
         } catch (error) {
             running = true;
             if (!expired) {
@@ -551,7 +570,7 @@
         const total = questions.length;
         const percent = Math.round(100 * correct / total);
         get('score').textContent = (expired ? 'انتهى الوقت. ' : '') + 'نتيجتك ' + correct + ' من ' + total + ' (' + percent + '%)';
-        history.unshift({unit: attempt.unit, title: get('exam-title').textContent, date: new Date().toLocaleString('ar'), correct, total, percent});
+        history.unshift({ unit: attempt.unit, title: get('exam-title').textContent, date: new Date().toLocaleString('ar'), correct, total, percent });
         save();
         get('finish').hidden = true;
         get('records').hidden = get('restart').hidden = false;
