@@ -124,14 +124,127 @@
 
     let current = 0;
 
+    function rowCountLabel(count) {
+        if (count === 1) return 'صف واحد';
+        if (count === 2) return 'صفان';
+        return count + (count <= 10 ? ' صفوف' : ' صفًا');
+    }
+
+    function nullAwareCell(value) {
+        if (/^null$/i.test(value)) return element('span', 'NULL', 'exam-null');
+        return value;
+    }
+
+    function tableCard(title, headers, rows) {
+        const card = element('span', '', 'exam-table-card');
+        const head = element('span', '', 'exam-table-head');
+        const label = element('span', 'جدول ', 'exam-table-label');
+        const name = element('bdi', title, 'exam-table-name');
+        name.dir = 'ltr';
+        label.append(name);
+        head.append(label, element('span', rowCountLabel(rows.length), 'exam-table-count'));
+
+        const scroll = element('span', '', 'exam-table-scroll');
+        scroll.tabIndex = 0;
+        scroll.setAttribute('role', 'region');
+        scroll.setAttribute('aria-label', 'جدول ' + title);
+
+        const table = document.createElement('table');
+        table.className = 'exam-table';
+        table.dir = 'ltr';
+        const thead = table.createTHead();
+        const headRow = thead.insertRow();
+        for (const col of headers) {
+            const th = document.createElement('th');
+            th.scope = 'col';
+            th.textContent = col;
+            headRow.append(th);
+        }
+        const tbody = table.createTBody();
+        for (const row of rows) {
+            const tr = tbody.insertRow();
+            for (const cell of row) {
+                const td = tr.insertCell();
+                td.append(nullAwareCell(cell));
+            }
+        }
+        scroll.append(table);
+        card.append(head, scroll);
+        return card;
+    }
+
+    const asciiToken = /^[A-Za-z0-9_.\-]+(?:\s+[A-Za-z0-9_.\-]+)*$/;
+
+    function buildSequence(items, renderItem, extraClass = '') {
+        const wrap = element('span', '', 'exam-seq' + (extraClass ? ' ' + extraClass : ''));
+        wrap.dir = 'ltr';
+        items.forEach((item, idx) => {
+            if (idx) {
+                const arrow = element('span', '→', 'exam-seq-arrow');
+                arrow.setAttribute('aria-hidden', 'true');
+                wrap.append(arrow);
+            }
+            wrap.append(renderItem(item));
+        });
+        return wrap;
+    }
+
+    function sequenceNode(text) {
+        const trimmed = text.trim();
+        if (!trimmed) return null;
+        if (trimmed.includes('؛')) {
+            const rowParts = trimmed.split(/\s*؛\s*/).filter(Boolean);
+            if (rowParts.length >= 2) {
+                const parsedRows = rowParts.map(part => part.split(/\s*[،,]\s*/).map(s => s.trim()));
+                if (parsedRows.every(cells => cells.length >= 2 && cells.every(c => asciiToken.test(c)))) {
+                    return buildSequence(parsedRows, cells => {
+                        const rowEl = element('span', '', 'exam-seq-row');
+                        cells.forEach(cell => {
+                            const cellEl = element('span', '', 'exam-seq-cell');
+                            cellEl.append(nullAwareCell(cell));
+                            rowEl.append(cellEl);
+                        });
+                        return rowEl;
+                    }, 'exam-seq-rows');
+                }
+                if (rowParts.every(item => asciiToken.test(item))) {
+                    return buildSequence(rowParts, item => {
+                        const chip = element('span', '', 'exam-seq-chip');
+                        chip.append(nullAwareCell(item));
+                        return chip;
+                    });
+                }
+            }
+        }
+        if (trimmed.includes('،')) {
+            const items = trimmed.split(/\s*،\s*/).filter(Boolean);
+            if (items.length >= 2 && items.every(item => asciiToken.test(item))) {
+                return buildSequence(items, item => {
+                    const chip = element('span', '', 'exam-seq-chip');
+                    chip.append(nullAwareCell(item));
+                    return chip;
+                });
+            }
+        }
+        return null;
+    }
+
     function inlineText(parent, text) {
-        const files = /[\w./-]+\.(php|sql|html?)\b/gi;
+        const pattern = /[\w./-]+\.(?:php|sql|html?)\b|[A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*(?:\s*[؛،]\s*[A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*)+/gi;
         let start = 0;
-        for (const match of text.matchAll(files)) {
-            const file = element('bdi', match[0], 'exam-file ' + match[1].toLowerCase());
-            file.dir = 'ltr';
-            parent.append(text.slice(start, match.index), file);
-            start = match.index + match[0].length;
+        for (const match of text.matchAll(pattern)) {
+            const token = match[0];
+            let replacement = null;
+            if (/\.(php|sql|html?)$/i.test(token)) {
+                const ext = token.match(/\.(php|sql|html?)$/i)[1].toLowerCase();
+                replacement = element('bdi', token, 'exam-file ' + ext);
+                replacement.dir = 'ltr';
+            } else {
+                replacement = sequenceNode(token);
+            }
+            if (!replacement) continue;
+            parent.append(text.slice(start, match.index), replacement);
+            start = match.index + token.length;
         }
         parent.append(text.slice(start));
     }
@@ -159,9 +272,95 @@
         const box = element('span', '', 'exam-content');
         const sql = /^(?:select|insert\s+into|update|delete\s+from|create|drop|alter|truncate|show|use|grant|revoke|where|order\s+by|group\s+by|join)\s+/i;
         const php = /^(?:\$\w+|(?:echo|print|return|include|require|class|function|new|public|private|protected|foreach|while|if|for|switch)\b|[a-z_]\w*\s*\(|->|::)/i;
+
+        function parseTable(parts, i) {
+            const line = parts[i].trim();
+            const multi = line.match(/^جدول\s+([A-Za-z_]\w*)\s*\(([^)]+)\)\s*:\s*$/u);
+            if (multi) {
+                const headers = multi[2].split(/\s*[,،|]\s*/).map(s => s.trim()).filter(Boolean);
+                const rows = [];
+                let j = i + 1;
+                while (j < parts.length) {
+                    const rowLine = parts[j].trim();
+                    if (!rowLine || /^جدول\b/u.test(rowLine) || sql.test(rowLine) || php.test(rowLine) || /^[\u0600-\u06ff]/.test(rowLine)) break;
+                    const cells = rowLine.split(/\s*(?:\||،|,)\s*/).map(s => s.trim());
+                    if (cells.length !== headers.length) break;
+                    rows.push(cells);
+                    j++;
+                }
+                if (rows.length) return { card: tableCard(multi[1], headers, rows), next: j - 1 };
+            }
+            const inlineCols = line.match(/^جدول\s+([A-Za-z_]\w*)\s*\(([^)]+)\)\s*:\s*(.+?)\.?$/u);
+            if (inlineCols) {
+                const headers = inlineCols[2].split(/\s*[,،|]\s*/).map(s => s.trim()).filter(Boolean);
+                const rows = inlineCols[3].split(/\s*[؛;]\s*/).map(r => r.trim().split(/\s*[,،|]\s*/).map(s => s.trim())).filter(r => r.length === headers.length);
+                if (rows.length) return { card: tableCard(inlineCols[1], headers, rows), next: i };
+            }
+            const tupleTable = line.match(/^جدول\s+([A-Za-z_]\w*)\s*:\s*(\([^)]+\)(?:\s*[,،؛]\s*\([^)]+\))+)\.?$/u);
+            if (tupleTable) {
+                const rows = Array.from(tupleTable[2].matchAll(/\(([^)]+)\)/g), m => m[1].split(/\s*[,،|]\s*/).map(s => s.trim()));
+                if (rows.length && rows.every(r => r.length === rows[0].length && r.length >= 2)) {
+                    const headers = rows[0].length === 2 ? ['id', 'name'] : rows[0].map((_, idx) => 'col' + (idx + 1));
+                    return { card: tableCard(tupleTable[1], headers, rows), next: i };
+                }
+            }
+            const nameList = line.match(/^(.*?يحتوي جدول\s+([A-Za-z_]\w*)\s+الأسماء التالية بالترتيب حسب\s+([A-Za-z_]\w*)\s*:\s*)([A-Za-z0-9_.,\s-]+?)\.\s*(.*)$/u);
+            if (nameList) {
+                const names = nameList[4].split(/\s*,\s*/).map(s => s.trim()).filter(Boolean);
+                if (names.length >= 2) {
+                    const rows = names.map((name, idx) => [String(idx + 1), name]);
+                    return {
+                        prefix: nameList[1].trim(),
+                        card: tableCard(nameList[2], [nameList[3], 'name'], rows),
+                        suffix: nameList[5].trim(),
+                        next: i,
+                    };
+                }
+            }
+            return null;
+        }
+
         function lines(value) {
+            if (!value) return;
+            const trimmedValue = value.trim();
+            const standaloneSeq = !trimmedValue.includes('\n') ? sequenceNode(trimmedValue) : null;
+            if (standaloneSeq) {
+                box.append(standaloneSeq);
+                return;
+            }
+            if (!trimmedValue.includes('\n')) {
+                const commaParts = trimmedValue.split(/\s*,\s*/).filter(Boolean);
+                const slashPair = /^[A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*\s*\/\s*[A-Za-z0-9_.-]+(?:\s+[A-Za-z0-9_.-]+)*$/;
+                if ((commaParts.length >= 2 && commaParts.every(p => asciiToken.test(p))) || slashPair.test(trimmedValue)) {
+                    const bdi = element('bdi', trimmedValue, 'exam-ltr-list');
+                    bdi.dir = 'ltr';
+                    box.append(bdi);
+                    return;
+                }
+            }
             const parts = value.replace(/([؟:])\s*(?=(?:SELECT|INSERT INTO|DELETE FROM|UPDATE|CREATE TABLE|ALTER TABLE|DROP TABLE)\s+)/gi, '$1\n').split('\n');
+            let tableGroup = null;
             for (let i = 0; i < parts.length; i++) {
+                const parsed = parseTable(parts, i);
+                if (parsed) {
+                    if (parsed.prefix) {
+                        tableGroup = null;
+                        inlineText(box, parsed.prefix);
+                    }
+                    if (!tableGroup) {
+                        tableGroup = element('span', '', 'exam-tables');
+                        box.append(tableGroup);
+                    }
+                    tableGroup.append(parsed.card);
+                    if (parsed.suffix) {
+                        tableGroup = null;
+                        inlineText(box, parsed.suffix);
+                        if (i < parts.length - 1) box.append('\n');
+                    }
+                    i = parsed.next;
+                    continue;
+                }
+                tableGroup = null;
                 const line = parts[i].trim();
                 const language = sql.test(line) ? 'sql' : /^<\/?[a-z][^>]*>/i.test(line) ? 'html' : php.test(line) ? 'php' : null;
                 if (language && !/^[^;]*[؟]$/.test(line)) {

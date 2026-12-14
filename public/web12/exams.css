@@ -49,7 +49,7 @@
 #exam-progress::-webkit-progress-value { background: linear-gradient(90deg,#345aed,#819aff); border-radius: 1rem; }
 #exam-progress::-moz-progress-bar { background: #4266ee; }
 #questions fieldset { border: none; padding: 0; min-width: 0; outline: none; }
-#questions legend { font-weight: 600; font-size: 1.18rem; line-height: 1.9; margin-bottom: 1rem; }
+#questions legend { width: 100%; max-width: 100%; font-weight: 600; font-size: 1.18rem; line-height: 1.9; margin-bottom: 1rem; }
 #questions legend small { font-size: .82rem; }
 #questions .exam-choice { display: flex; align-items: flex-start; gap: .85rem; padding: .95rem; background: white; margin: 0 0 .75rem; }
 #questions .exam-choice input { margin: .35rem 0 0; flex: none; accent-color: var(--blue); }
@@ -92,3 +92,32 @@
 .exam-code .exam-file { padding: 0 .24em; line-height: 1.4; }
 .exam-code .exam-file.php { background: #382853; color: #e3caff; border-color: #7656a7; }
 .exam-code .exam-file.sql { background: #453917; color: #ffdf5c; border-color: #937624; }
+.exam-tables { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-start; margin-block: .65rem .85rem; }
+.exam-table-card { display: block; max-width: 100%; min-width: 0; border: 1px solid #cbd7ee; border-radius: .8rem; background: #fbfcff; overflow: hidden; box-shadow: 0 4px 12px #1423440a; }
+.exam-table-head { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .48rem .85rem; background: #eef3ff; border-bottom: 1px solid #d7e1f4; font-size: .9rem; line-height: 1.4; }
+.exam-table-label { font-weight: 800; color: var(--ink); }
+.exam-table-name { display: inline-block; padding: .08rem .42rem; margin-inline-start: .25rem; border-radius: .35rem; background: white; border: 1px solid #cfdcf2; font: 700 .88em Consolas, monospace; color: var(--blue); }
+.exam-table-count { font-size: .78rem; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.exam-table-scroll { display: block; max-width: 100%; overflow-x: auto; }
+.exam-table { width: 100%; border-collapse: collapse; font-size: .95rem; font-weight: 500; line-height: 1.5; font-variant-numeric: tabular-nums; text-align: left; white-space: nowrap; }
+.exam-table :is(th, td) { padding: .45rem .85rem; border-bottom: 1px solid #e4ebf7; }
+.exam-table :is(th, td) + :is(th, td) { border-left: 1px solid #e4ebf7; }
+.exam-table thead th { background: #f5f8ff; color: #24386e; font: 700 .9rem/1.5 Consolas, monospace; border-bottom-color: #cbd7ee; }
+.exam-table tbody tr:last-child td { border-bottom: 0; }
+.exam-table tbody tr:nth-child(even) td { background: #f8faff; }
+.exam-table tbody td:first-child { font-weight: 700; color: #24386e; }
+.exam-null { display: inline-block; padding: .05rem .38rem; border-radius: .35rem; background: #fff1f2; border: 1px solid #fecdd3; color: #b4233c; font: 700 .82em Consolas, monospace; }
+.exam-seq { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .32rem; max-width: 100%; vertical-align: middle; font: 700 .95rem/1.4 Consolas, monospace; unicode-bidi: isolate; }
+.exam-seq-chip, .exam-seq-row { display: inline-flex; align-items: center; border: 1px solid #cfd9ee; border-radius: .45rem; background: #f8faff; color: var(--ink); overflow: hidden; }
+.exam-seq-chip { padding: .16rem .52rem; }
+.exam-seq-cell { padding: .16rem .48rem; }
+.exam-seq-cell + .exam-seq-cell { border-left: 1px solid #d5dff2; }
+.exam-seq-arrow { color: var(--blue); font-family: Cairo, sans-serif; font-weight: 800; padding-inline: .05rem; }
+.exam-ltr-list { display: inline-block; max-width: 100%; font: 700 .95rem/1.6 Consolas, monospace; unicode-bidi: isolate; }
+.exam-choice.correct .exam-seq-chip, .exam-choice.correct .exam-seq-row { background: #f2fdf7; border-color: #93d7b3; }
+.exam-choice.wrong .exam-seq-chip, .exam-choice.wrong .exam-seq-row { background: #fff7f8; border-color: #f3b5bd; }
+@media(max-width: 480px) {
+    .exam-tables { flex-direction: column; align-items: stretch; }
+    .exam-table :is(th, td) { padding: .38rem .6rem; font-size: .86rem; }
+    .exam-seq { font-size: .88rem; }
+}
