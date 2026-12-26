@@ -4,12 +4,41 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\IsolatedDatabase;
 use Tests\TestCase;
 
 class PlatformManagementTest extends TestCase
 {
     use IsolatedDatabase;
+
+    public function test_admin_publishes_private_study_resources_for_students(): void
+    {
+        Storage::fake('local');
+        $admin = User::factory()->create(['role' => User::ADMIN]);
+        $student = User::factory()->create();
+        $this->actingAs($student)->get('/admin/resources')->assertForbidden();
+        $this->actingAs($admin)->post('/admin/resources', [
+            'unit' => 'php', 'title' => 'ملخص PHP', 'description' => 'ملف للمراجعة',
+            'published' => 1, 'file' => UploadedFile::fake()->createWithContent('summary.txt', 'PHP notes'),
+        ])->assertRedirect('/admin/resources');
+        $resource = DB::table('study_resources')->first();
+        Storage::disk('local')->assertExists($resource->path);
+        $this->actingAs($student)->get('/subjects?unit=php')->assertOk()->assertSee('ملخص PHP')
+            ->assertSee('/student/resources/'.$resource->id.'/download', false);
+        $this->get('/student/resources/'.$resource->id.'/download')->assertDownload('summary.txt');
+        DB::table('course_units')->where('slug', 'php')->update(['published' => false]);
+        $this->get('/subjects')->assertDontSee('ملخص PHP');
+        $this->get('/student/resources/'.$resource->id.'/download')->assertNotFound();
+        DB::table('course_units')->where('slug', 'php')->update(['published' => true]);
+
+        $this->actingAs($admin)->patch('/admin/resources/'.$resource->id, [
+            'unit' => 'php', 'title' => 'ملخص PHP', 'description' => 'مخفي', 'published' => 0,
+        ])->assertRedirect('/admin/resources');
+        $this->actingAs($student)->get('/subjects')->assertDontSee('ملخص PHP');
+        $this->get('/student/resources/'.$resource->id.'/download')->assertNotFound();
+    }
 
     public function test_unit_and_lesson_filters_work_together(): void
     {

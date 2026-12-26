@@ -31,6 +31,7 @@ class User extends Authenticatable
             'password' => 'hashed',
             'is_active' => 'boolean',
             'session_version' => 'integer',
+            'expires_at' => 'date',
         ];
     }
 
@@ -42,5 +43,20 @@ class User extends Authenticatable
     public function lessonProgress(): HasMany
     {
         return $this->hasMany(LessonProgress::class);
+    }
+
+    public function payments(): HasMany
+    {
+        return $this->hasMany(StudentPayment::class, 'student_id');
+    }
+
+    public function studentNotifications(): HasMany
+    {
+        return $this->hasMany(StudentNotification::class, 'student_id');
+    }
+
+    public function canAccessStudentArea(): bool
+    {
+        return $this->is_active && ($this->expires_at === null || $this->expires_at->toDateString() >= today()->toDateString());
     }
 }

@@ -5,7 +5,7 @@
 @error('confirmed') <p class="field-error" role="alert">{{ $message }}</p> @enderror
 @error('is_active') <p class="field-error" role="alert">{{ $message }}</p> @enderror
 
-<x-admin.directory title="إدارة الطلاب" :rows="$students" :columns="['الطالب', 'حالة الحساب', 'تاريخ التسجيل', 'الإجراءات']"
+<x-admin.directory title="إدارة الطلاب" :rows="$students" :columns="['الطالب', 'حالة الحساب', 'تاريخ الانتهاء', 'الإجراءات']"
     :url="route('admin.students.index')" :search="$search" placeholder="الاسم الكامل أو اسم المستخدم"
     :empty="$search !== '' || $status !== '' ? 'لا يوجد طلاب مطابقون لمعايير البحث.' : 'لا توجد حسابات طلاب في هذه الصفحة.'">
     <x-slot:create>
@@ -29,18 +29,20 @@
                     </div>
                 </div>
             </th>
-            <td><span @class(['admin-state', 'enabled' => $student->is_active])>{{ $student->is_active ? 'نشط' : 'غير نشط' }}</span></td>
+            <td><span @class(['admin-state', 'enabled' => $student->canAccessStudentArea()])>{{ $student->canAccessStudentArea() ? 'نشط' : ($student->is_active && $student->expires_at ? 'منتهي الصلاحية' : 'غير نشط') }}</span></td>
             <td class="student-date">
-                <span class="d-sm-none">تاريخ التسجيل</span>
-                @if ($student->created_at)
-                    <time dir="ltr" datetime="{{ $student->created_at->toDateString() }}">{{ $student->created_at->toDateString() }}</time>
+                <span class="d-sm-none">تاريخ الانتهاء</span>
+                @if ($student->expires_at)
+                    <time dir="ltr" datetime="{{ $student->expires_at->toDateString() }}">{{ $student->expires_at->toDateString() }}</time>
                 @else
-                    <span>غير متاح</span>
+                    <span>دون انتهاء</span>
                 @endif
             </td>
             <td>
                 <div class="admin-actions" role="group" aria-label="إجراءات {{ $student->name }}">
                     <x-admin.tool icon="pencil-square" label="تعديل بيانات الطالب" :href="route('admin.students.edit', $student)" />
+                    <x-admin.tool icon="receipt" label="فواتير ودفعات الطالب" :href="route('admin.students.payments', $student)" />
+                    <x-admin.tool icon="chat-dots" label="إرسال رسالة شخصية إلى {{ $student->name }}" :href="route('admin.notifications.index', ['recipient' => $student->id])" />
                     <x-admin.tool icon="key" label="إعادة تعيين كلمة المرور" :href="route('admin.students.password.edit', $student)" />
                     <form method="post" action="{{ route('admin.students.status', $student) }}">
                         @csrf

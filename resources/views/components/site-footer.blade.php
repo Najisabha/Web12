@@ -15,10 +15,10 @@
                     <a href="{{ route('login') }}">تسجيل الدخول</a>
                 @endauth
             </nav>
-            <nav aria-label="المواد الدراسية">
-                <h2>المواد الدراسية</h2>
+            <nav aria-label="الموارد الدراسية">
+                <h2>الموارد الدراسية</h2>
                 @foreach ($publicUnits as $key => $unit)
-                    <a href="{{ auth()->user()?->role === \App\Models\User::STUDENT ? route('student.lessons.index', ['unit' => $key]) : route('home').'#subject-'.$key }}">
+                    <a href="{{ route('subjects.index', ['unit' => $key]) }}">
                         <i class="bi bi-{{ $unit['icon'] }}" aria-hidden="true"></i><bdi>{{ $unit['label'] }}</bdi>
                     </a>
                 @endforeach

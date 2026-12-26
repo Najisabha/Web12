@@ -5,6 +5,30 @@
     color: #fff;
     overflow-wrap: anywhere;
 }
+.page-intro, .dashboard-heading { overflow-wrap: anywhere; }
+.page-eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: #3048b7; font-size: .88rem; font-weight: 800; margin-bottom: .65rem; }
+.page-intro h1, .dashboard-heading h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 900; margin-bottom: .35rem; }
+.page-intro p, .dashboard-heading p { color: var(--muted); margin-bottom: 0; }
+.dashboard-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.dashboard-stat, .dashboard-panel, .dashboard-link { background: #fff; border: 1px solid #dce4f3; border-radius: 1.1rem; box-shadow: 0 8px 28px #192e6410; }
+.dashboard-stat { min-height: 9.5rem; display: grid; align-content: start; gap: .55rem; padding: 1.25rem; }
+.dashboard-stat-icon, .panel-icon { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: .75rem; background: #edf2ff; color: #3048c0; font-size: 1.25rem; }
+.dashboard-stat-label { color: var(--muted); font-weight: 700; }
+.dashboard-stat strong { font-size: 1.75rem; line-height: 1.1; }
+.dashboard-stat strong small { font-size: .85rem; color: var(--muted); font-weight: 600; }
+.dashboard-panel { padding: clamp(1.25rem, 3vw, 2rem); overflow-wrap: anywhere; }
+.dashboard-panel h2 { font-size: 1.4rem; font-weight: 800; }
+.dashboard-panel p { color: var(--muted); }
+.panel-heading { display: flex; align-items: center; gap: .7rem; margin-bottom: 1.4rem; font-weight: 800; }
+.dashboard-progress { display: block; width: 100%; height: .65rem; accent-color: #3657d7; }
+.dashboard-link { display: flex; flex-direction: column; align-items: flex-start; gap: .65rem; padding: 1.35rem; color: var(--ink); text-decoration: none; transition: transform .18s, box-shadow .18s; }
+.dashboard-link:hover { color: var(--ink); transform: translateY(-3px); box-shadow: 0 12px 30px #192e6422; }
+.dashboard-link strong { font-size: 1.1rem; }
+.dashboard-link > span:not(.panel-icon) { color: var(--muted); }
+.dashboard-link > i:last-child { color: #3048c0; margin-top: auto; }
+.subject-overview { scroll-margin-top: 1rem; }
+.subject-overview-meta { display: flex; flex-wrap: wrap; gap: .5rem 1rem; color: var(--muted); font-size: .88rem; }
+@media (prefers-reduced-motion: reduce) { .dashboard-link { transition: none; } }
 .learning-hero p, .learning-hero a:not(.btn) { color: #dfe6ff; }
 .learning-kicker { font-weight: 800; }
 .learning-hero-progress {

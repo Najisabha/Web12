@@ -28,8 +28,9 @@
     </div>
 </section>
 <section class="container section-space" id="subjects" aria-labelledby="subjects-title">
-    <h2 id="subjects-title">المواد الدراسية</h2>
-    <x-subjects />
+    <h2 id="subjects-title">الموارد الدراسية</h2>
+    <p>ملفات ووسائط تعليمية تساعدك في دراسة PHP وMySQL وWordPress.</p>
+    <a class="btn btn-primary" href="{{ route('subjects.index') }}">استعرض الموارد الدراسية <i class="bi bi-arrow-left" aria-hidden="true"></i></a>
 </section>
 <section id="features" class="platform-features" aria-labelledby="features-title">
     <div class="container section-space">

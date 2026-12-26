@@ -12,11 +12,45 @@ class AuthenticationTest extends TestCase
 {
     use IsolatedDatabase;
 
+    public function test_student_updates_own_account_and_password(): void
+    {
+        $student = User::factory()->create(['password' => 'old-password-123']);
+        $other = User::factory()->create(['username' => 'taken_name']);
+        $this->get('/student/account')->assertRedirect('/login');
+        $this->actingAs(User::factory()->create(['role' => User::ADMIN]))->get('/student/account')->assertForbidden();
+
+        $this->actingAs($student)->get('/student/account')->assertOk()->assertSee('إعدادات الحساب');
+        $this->patch('/student/account', [
+            'name' => 'اسم جديد', 'username' => 'new_name', 'password_current' => 'wrong-password',
+        ])->assertSessionHasErrors('password_current');
+        $this->patch('/student/account', [
+            'name' => 'اسم جديد', 'username' => $other->username, 'password_current' => 'old-password-123',
+        ])->assertSessionHasErrors('username');
+        $this->patch('/student/account', [
+            'name' => 'اسم جديد', 'username' => 'NEW_NAME', 'password_current' => 'old-password-123',
+            'role' => User::ADMIN, 'is_active' => 0,
+        ])->assertRedirect('/student/account');
+        $this->assertDatabaseHas('users', ['id' => $student->id, 'name' => 'اسم جديد', 'username' => 'new_name', 'role' => User::STUDENT, 'is_active' => 1]);
+
+        $this->patch('/student/account/password', [
+            'current_password' => 'wrong-password', 'password' => 'new-password-123', 'password_confirmation' => 'new-password-123',
+        ])->assertSessionHasErrors('current_password');
+        $this->patch('/student/account/password', [
+            'current_password' => 'old-password-123', 'password' => 'new-password-123', 'password_confirmation' => 'new-password-123',
+        ])->assertRedirect('/student/account');
+        $this->assertTrue(Hash::check('new-password-123', $student->fresh()->password));
+        $this->get('/student/dashboard')->assertOk();
+        $this->post('/logout');
+        $this->post('/login', ['username' => 'new_name', 'password' => 'old-password-123'])->assertSessionHasErrors('username');
+        $this->post('/login', ['username' => 'new_name', 'password' => 'new-password-123'])->assertRedirect('/student/dashboard');
+    }
+
     public function test_public_pages_and_guest_redirects(): void
     {
         $this->get('/')->assertOk()->assertSee('WordPress')->assertSee('مزايا المنصة')->assertDontSee('/register')
             ->assertDontSee('/admin/login');
         $this->get('/login')->assertOk()->assertSee('تسجيل الدخول');
+        $this->get('/subjects')->assertOk()->assertSee('الموارد الدراسية')->assertSee('سجّل الدخول للاطلاع');
         $this->get('/register')->assertNotFound();
         $this->post('/register', ['name' => 'Guest'])->assertNotFound();
         $this->get('/admin/login')->assertRedirect('/login');
@@ -96,7 +130,7 @@ class AuthenticationTest extends TestCase
             'studentCount' => 2,
             'activeStudentCount' => 1,
             'inactiveStudentCount' => 1,
-        ])->assertSee('إدارة الطلاب')->assertSee('التقارير والإحصائيات');
+        ])->assertSee('لوحة الإدارة')->assertSee('الدفعات المسجلة')->assertSee('المحتوى التعليمي');
         $this->get('/student/dashboard')->assertForbidden();
     }
 
@@ -107,6 +141,7 @@ class AuthenticationTest extends TestCase
         $input = [
             'name' => 'طالبة تجريبية',
             'username' => 'Student_One',
+            'email' => 'student.one@example.test',
             'password' => $password,
             'password_confirmation' => $password,
             'is_active' => 0,
@@ -116,7 +151,9 @@ class AuthenticationTest extends TestCase
         $this->actingAs($admin)->get('/admin/students/create')->assertOk();
         $this->post('/admin/students', $input)->assertRedirect('/admin/students');
         $student = User::where('role', User::STUDENT)->sole();
+        $this->get('/admin/students')->assertSee('/admin/notifications?recipient='.$student->id, false);
         $this->assertSame('student_one', $student->username);
+        $this->assertSame('student.one@example.test', $student->email);
         $this->assertFalse($student->is_active);
         $this->assertNotSame($password, $student->password);
         $this->assertTrue(Hash::check($password, $student->password));
@@ -127,21 +164,25 @@ class AuthenticationTest extends TestCase
             ->assertSessionHasErrors('password');
         $this->post('/admin/students', array_replace($input, ['username' => 'available', 'is_active' => 3]))
             ->assertSessionHasErrors('is_active');
+        $this->post('/admin/students', array_replace($input, ['username' => 'available']))
+            ->assertSessionHasErrors('email');
 
-        $this->get('/admin/students/'.$student->id.'/edit')->assertOk()->assertDontSee($student->password);
+        $this->get('/admin/students/'.$student->id.'/edit')->assertOk()
+            ->assertSee('student.one@example.test')->assertSee('تاريخ التسجيل')
+            ->assertSee('إجمالي المدفوع')->assertSee('رسالة شخصية')->assertDontSee($student->password);
         $this->patch('/admin/students/'.$student->id, [
-            'name' => 'اسم الطالب المعدل', 'username' => 'student_one', 'is_active' => 1,
+            'name' => 'اسم الطالب المعدل', 'username' => 'student_one', 'email' => 'updated@example.test', 'is_active' => 1,
             'role' => User::ADMIN, 'password' => 'should-not-change',
         ])->assertRedirect('/admin/students');
 
-        $this->assertDatabaseHas('users', ['id' => $student->id, 'name' => 'اسم الطالب المعدل', 'is_active' => true, 'role' => User::STUDENT]);
+        $this->assertDatabaseHas('users', ['id' => $student->id, 'name' => 'اسم الطالب المعدل', 'email' => 'updated@example.test', 'is_active' => true, 'role' => User::STUDENT]);
         $this->assertSame($student->password, $student->fresh()->password);
         $inactive = User::factory()->create(['name' => 'اسم طالب غير نشط', 'username' => 'studentxone', 'is_active' => false]);
         $this->get('/admin/students?q=STUDENT_ONE')->assertOk()->assertSee('اسم الطالب المعدل')->assertDontSee('studentxone');
         $this->get('/admin/students?q='.urlencode('المعدل'))->assertOk()->assertSee('student_one')->assertDontSee('studentxone');
         $this->get('/admin/students?status=active')->assertOk()->assertSee('student_one')->assertDontSee('studentxone');
         $this->get('/admin/students?status=inactive')->assertOk()->assertSee('studentxone')
-            ->assertSee($inactive->created_at->toDateString())->assertDontSee('student_one');
+            ->assertSee('دون انتهاء')->assertDontSee('student_one');
         $this->get('/admin/students?q=student_one&status=inactive')->assertOk()
             ->assertSee('لا يوجد طلاب مطابقون لمعايير البحث.');
         User::factory()->count(15)->create(['name' => 'اسم إضافي', 'is_active' => false]);
@@ -218,7 +259,12 @@ class AuthenticationTest extends TestCase
     public function test_learning_library_supports_search_and_publishes_all_textbook_units(): void
     {
         $student = User::factory()->create();
-        $this->actingAs($student)->get('/student/dashboard')->assertOk()->assertSee('مسارات التعلّم');
+        $this->actingAs($student)->get('/student/dashboard')->assertOk()
+            ->assertSee('التقدم حسب الوحدة')->assertSee('/student/lessons', false)
+            ->assertSee('/subjects', false);
+        $this->get('/subjects')->assertOk()->assertSee('الموارد الدراسية')->assertSee('لا توجد موارد منشورة');
+        $this->get('/student/lessons')->assertOk()->assertSee('مكتبة الدروس')
+            ->assertSee('/student/lessons/php-first-page', false);
         $this->get('/student/lessons?q='.urlencode('أنواع المصفوفات'))->assertOk()
             ->assertSee('أساسيات لغة PHP')->assertDontSee('توظيف البرمجة كائنية التوجه');
         $this->get('/student/lessons?unit=php')->assertOk()

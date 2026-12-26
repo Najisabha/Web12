@@ -22,7 +22,7 @@ class AuthController extends Controller
         }
 
         if (strlen($credentials['password']) > 72 || str_contains($credentials['password'], "\0")
-            || ! Auth::attemptWhen($credentials, fn (User $user) => $user->role === User::ADMIN || $user->is_active)) {
+            || ! Auth::attemptWhen($credentials, fn (User $user) => $user->role === User::ADMIN || $user->canAccessStudentArea())) {
             RateLimiter::hit($key, 60);
 
             throw ValidationException::withMessages(['username' => 'تعذّر تسجيل الدخول. تحقّق من بيانات الدخول وحالة الحساب.']);

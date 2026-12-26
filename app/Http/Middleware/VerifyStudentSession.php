@@ -15,7 +15,7 @@ class VerifyStudentSession
         $user = $request->user();
 
         if ($user?->role === User::STUDENT
-            && (! $user->is_active || $user->session_version !== $request->session()->get('student_session_version', 0))) {
+            && (! $user->canAccessStudentArea() || $user->session_version !== $request->session()->get('student_session_version', 0))) {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

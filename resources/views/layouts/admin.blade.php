@@ -16,7 +16,9 @@
                 @foreach ([
                     ['dashboard', 'grid', 'لوحة التحكم'],
                     ['students.index', 'people', 'إدارة الطلاب'],
+                    ['notifications.index', 'bell', 'إشعارات الطلاب'],
                     ['manage', 'layers', 'المواد والوحدات', 'units'],
+                    ['resources.index', 'folder2-open', 'الموارد الدراسية'],
                     ['manage', 'journal-text', 'إدارة الدروس', 'lessons'],
                     ['topics.index', 'journal-bookmark', 'إدارة الموضوعات'],
                     ['manage', 'question-circle', 'بنك الأسئلة', 'questions'],
